@@ -2,15 +2,19 @@
 
 ## app.json
 
-- Choose a permanent iOS bundle identifier and add `ios.bundleIdentifier` (e.g. `com.yourname.tomorrowseve`) — cannot change after publishing
-- Choose a permanent Android package name and add `android.package` — cannot change after publishing
-- Decide on `orientation` (currently `portrait`)
-- Decide on `userInterfaceStyle` (currently `automatic`, i.e. light + dark mode)
-- Decide whether to ship a web version; if so, reconsider `web.output` (currently `server`; `static` is simpler to host)
 - Replace `android.adaptiveIcon.backgroundColor` (`#E6F4FE`) with the app's brand color
 - Replace the splash screen `backgroundColor` (`#208AEF`) with the app's brand color
 - Adjust the splash screen `imageWidth` (`76`) to fit the new splash image
 - Run `npx eas-cli@latest init` before the first EAS build (adds `owner` and `extra.eas.projectId`)
+- Decide on iPad support with `ios.supportsTablet` (unset = iPhone layout scaled up on iPad; `true` = real iPad layout, reviewed on iPad)
+- Add `ios.infoPlist.ITSAppUsesNonExemptEncryption: false` so App Store uploads don't ask the encryption question each time
+- Let EAS auto-increment build numbers (`ios.buildNumber` / `android.versionCode`) via `eas.json` instead of setting them in app.json
+- Add the `expo-notifications` plugin and its config (Android notification icon and color) when building reminders
+- Enable Sign in with Apple (`ios.usesAppleSignIn` and/or the `expo-apple-authentication` plugin) when building accounts
+- Add the Google sign-in plugin and client IDs when building accounts (exact config depends on the library chosen)
+- Add Firebase Cloud Messaging config (`android.googleServicesFile`) for Android push notifications when building anonymous messages
+- Optional: run `eas update:configure` to enable over-the-air updates (adds `runtimeVersion` and `updates`)
+- Verify exact field names for each of the above against the Expo SDK 58 docs before adding them
 
 ## assets
 
@@ -23,6 +27,7 @@ All of these currently contain Expo's branding.
 - `assets/images/android-icon-monochrome.png` — single-color silhouette for Android themed icons
 - `assets/images/splash-icon.png` — logo shown on the launch screen
 - `assets/images/favicon.png` — browser tab icon (only needed if shipping web)
+- Create an Android notification icon (white silhouette on a transparent background) for `expo-notifications`
 
 ## Backend (Supabase)
 
@@ -72,12 +77,7 @@ Suggested order: setup → core app → history → AI feedback → anonymous me
 
 ## Frontend
 
-Suggested order: cleanup → foundations → accounts → core flow → reminders → settings → history → AI feedback → messages.
-
-### Project cleanup
-
-- Delete the `example/` folder, or add `"exclude": ["example"]` to `tsconfig.json` so typecheck passes
-- Remove the `reset-project` script from `package.json` (the script it points to was moved)
+Suggested order: foundations → accounts → core flow → reminders → settings → history → AI feedback → messages.
 
 ### Foundations
 

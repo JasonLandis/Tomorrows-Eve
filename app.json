@@ -8,9 +8,11 @@
     "scheme": "tomorrowseve",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.jlandis.tomorrowseve"
     },
     "android": {
+      "package": "com.jlandis.tomorrowseve",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
