@@ -18,6 +18,7 @@ A minimalistic productivity app built with Expo and Supabase that suppors iOS, A
 ### Useful links
 
 - [Expo documentation](https://docs.expo.dev/) – main reference for everything Expo
+- [Supabase documentation](https://supabase.com/docs) – database, auth, and backend reference
 - [Expo Go](https://expo.dev/go) – run the app on a phone by scanning the QR code
 - [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/) – run the app on a simulated iPhone (requires Xcode)
 - [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/) – run the app on a simulated Android device
