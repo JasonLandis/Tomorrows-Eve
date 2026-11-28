@@ -2,35 +2,24 @@ import "expo-sqlite/localStorage/install";
 import { createContext, useContext, useState, type ReactNode } from "react";
 
 type Settings = {
-  allowSameDayEdits: boolean;
-  setAllowSameDayEdits: (value: boolean) => void;
   reflectionStartHour: number;
   setReflectionStartHour: (hour: number) => void;
-  reflectionEndHour: number;
-  setReflectionEndHour: (hour: number) => void;
+  dayEndHour: number;
+  setDayEndHour: (hour: number) => void;
   resetToDefaults: () => void;
 };
 
+const REFLECTION_START_KEY = "settings.reflectionStartHour";
+const DAY_END_KEY = "settings.dayEndHour";
+
 const DEFAULTS = {
-  allowSameDayEdits: false,
   reflectionStartHour: 21, // 9 PM
-  reflectionEndHour: 0, // midnight
+  dayEndHour: 0, // midnight
 };
 
+export const MAX_DAY_END_HOUR = 6;
+
 const SettingsContext = createContext<Settings | null>(null);
-
-const SAME_DAY_EDITS_KEY = "settings.allowSameDayEdits";
-const REFLECTION_START_KEY = "settings.reflectionStartHour";
-const REFLECTION_END_KEY = "settings.reflectionEndHour";
-
-function readBoolean(key: string, fallback: boolean): boolean {
-  try {
-    const stored = localStorage.getItem(key);
-    return stored === null ? fallback : stored === "true";
-  } catch {
-    return fallback;
-  }
-}
 
 function readHour(key: string, fallback: number): number {
   try {
@@ -42,28 +31,19 @@ function readHour(key: string, fallback: number): number {
 }
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [allowSameDayEdits, setAllowSameDayEditsState] = useState(() =>
-    readBoolean(SAME_DAY_EDITS_KEY, DEFAULTS.allowSameDayEdits),
-  );
   const [reflectionStartHour, setReflectionStartHourState] = useState(() =>
-    readHour(REFLECTION_START_KEY, DEFAULTS.reflectionStartHour),
+    readHour(REFLECTION_START_KEY, DEFAULTS.reflectionStartHour)
   );
-  const [reflectionEndHour, setReflectionEndHourState] = useState(() =>
-    readHour(REFLECTION_END_KEY, DEFAULTS.reflectionEndHour),
+  const [dayEndHour, setDayEndHourState] = useState(() =>
+    readHour(DAY_END_KEY, DEFAULTS.dayEndHour)
   );
 
   function resetToDefaults() {
-    setAllowSameDayEditsState(DEFAULTS.allowSameDayEdits);
     setReflectionStartHourState(DEFAULTS.reflectionStartHour);
-    setReflectionEndHourState(DEFAULTS.reflectionEndHour);
-    localStorage.removeItem(SAME_DAY_EDITS_KEY);
-    localStorage.removeItem(REFLECTION_START_KEY);
-    localStorage.removeItem(REFLECTION_END_KEY);
-  }
+    setDayEndHourState(DEFAULTS.dayEndHour);
 
-  function setAllowSameDayEdits(value: boolean) {
-    setAllowSameDayEditsState(value);
-    localStorage.setItem(SAME_DAY_EDITS_KEY, String(value));
+    localStorage.removeItem(DAY_END_KEY);
+    localStorage.removeItem(REFLECTION_START_KEY);
   }
 
   function setReflectionStartHour(hour: number) {
@@ -71,20 +51,18 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(REFLECTION_START_KEY, String(hour));
   }
 
-  function setReflectionEndHour(hour: number) {
-    setReflectionEndHourState(hour);
-    localStorage.setItem(REFLECTION_END_KEY, String(hour));
+  function setDayEndHour(hour: number) {
+    setDayEndHourState(hour);
+    localStorage.setItem(DAY_END_KEY, String(hour));
   }
 
   return (
     <SettingsContext.Provider
       value={{
-        allowSameDayEdits,
-        setAllowSameDayEdits,
         reflectionStartHour,
         setReflectionStartHour,
-        reflectionEndHour,
-        setReflectionEndHour,
+        dayEndHour,
+        setDayEndHour,
         resetToDefaults,
       }}
     >

@@ -76,12 +76,12 @@ export function ReflectionModal({ visible, initial, onSave, onClose }: Reflectio
               />
             </View>
 
-            <Text style={styles.sectionTitle}>Reflection on today</Text>
+            <Text style={styles.sectionTitle}>Reflection on today (optional)</Text>
             <TextInput
               style={styles.input}
               value={reflectionMessage}
               onChangeText={setReflectionMessage}
-              placeholder="Optional…"
+              placeholder="Reflection on today..."
               multiline
               accessibilityLabel="Reflection on today"
             />
@@ -91,7 +91,7 @@ export function ReflectionModal({ visible, initial, onSave, onClose }: Reflectio
               style={styles.input}
               value={messageForTomorrow}
               onChangeText={setMessageForTomorrow}
-              placeholder="Write tomorrow's message"
+              placeholder="Write tomorrow's message..."
               multiline
               accessibilityLabel="Tomorrow's message"
             />

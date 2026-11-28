@@ -1,31 +1,31 @@
 import { ReflectionModal, type Reflection } from "@/components/ReflectionModal";
 import { useSettings } from "@/lib/settings";
-import { isHourInWindow, useCurrentHour } from "@/lib/time";
+import { formatDay, getAppDay, isHourInWindow, useNow } from "@/lib/time";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Index() {
-  const { allowSameDayEdits, reflectionStartHour, reflectionEndHour } = useSettings();
-  const currentHour = useCurrentHour();
-  const isReflectionTime = isHourInWindow(currentHour, reflectionStartHour, reflectionEndHour);
+  const { dayEndHour } = useSettings();
+  const now = useNow();
+  const day = getAppDay(now, dayEndHour);
 
-  const [message, setMessage] = useState("Write the first chapter.");
-  const [isEditing, setIsEditing] = useState(false);
-  const [draft, setDraft] = useState(message);
+  return <TodayScreen key={day} day={day} currentHour={now.getHours()} />;
+}
+
+type TodayScreenProps = {
+  day: string;
+  currentHour: number;
+};
+
+function TodayScreen({ day, currentHour }: TodayScreenProps) {
+  const { reflectionStartHour, dayEndHour } = useSettings();
+  const isReflectionTime = isHourInWindow(currentHour, reflectionStartHour, dayEndHour);
+
+  const message: string = "Write the first chapter.";
 
   const [reflection, setReflection] = useState<Reflection | null>(null);
   const [isReflecting, setIsReflecting] = useState(false);
-
-  function startEditing() {
-    setDraft(message);
-    setIsEditing(true);
-  }
-
-  function save() {
-    setMessage(draft.trim());
-    setIsEditing(false);
-  }
 
   function saveReflection(value: Reflection) {
     setReflection(value);
@@ -41,46 +41,19 @@ export default function Index() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.messageSection}>
-          {isEditing && allowSameDayEdits ? (
-            <>
-              <TextInput
-                style={[styles.message, styles.input]}
-                value={draft}
-                onChangeText={setDraft}
-                multiline
-                autoFocus
-                accessibilityLabel="Today's message"
-              />
-              <View style={styles.actions}>
-                <Pressable onPress={() => setIsEditing(false)} hitSlop={8}>
-                  <Text style={styles.secondaryAction}>Cancel</Text>
-                </Pressable>
-                <Pressable onPress={save} hitSlop={8}>
-                  <Text style={styles.action}>Save</Text>
-                </Pressable>
-              </View>
-            </>
-          ) : (
-            <>
-              <Text style={[styles.message, message === '' && styles.noMessage]}>{message === '' ? 'No message set for today' : message}</Text>
-              {allowSameDayEdits && (
-                <Pressable onPress={startEditing} hitSlop={8}>
-                  <Text style={styles.action}>Edit</Text>
-                </Pressable>
-              )}
-            </>
-          )}
+          <Text style={styles.date}>{formatDay(day)}</Text>
+          <Text style={[styles.message, message === "" && styles.noMessage]}>{message === "" ? "No message set for today" : message}</Text>
         </View>
   
         {reflection && (
-          <View style={styles.summary}>
-            <Text style={styles.summaryAnswer}>
+          <View style={styles.reflection}>
+            <Text style={styles.reflectionAnswer}>
               {reflection.satisfied ? "✅ Satisfied" : "❌ Not satisfied"}
             </Text>
             {reflection.reflectionMessage !== "" && (
-              <Text style={styles.summaryMessage}>{reflection.reflectionMessage}</Text>
+              <Text style={styles.reflectionMessage}>{reflection.reflectionMessage}</Text>
             )}
-            <Text style={styles.summaryMessage}>
+            <Text style={styles.reflectionMessage}>
               {reflection.messageForTomorrow}
             </Text>
           </View>
@@ -120,22 +93,13 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   messageSection: { alignItems: "center", gap: 16 },
+  date: { fontSize: 14, color: "#888", textTransform: "uppercase" },
   message: { fontSize: 24, fontWeight: "600", textAlign: "center" },
-  input: {
-    alignSelf: "stretch",
-    padding: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#ccc",
-  },
-  actions: { flexDirection: "row", gap: 32 },
-  action: { fontSize: 16, fontWeight: "600", color: "#2f6fde" },
-  secondaryAction: { fontSize: 16, color: "#888" },
-  noMessage: { opacity: 0.4 },
+  noMessage: { opacity: 0.4, fontStyle: 'italic' },
   footer: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 12 },
-  summary: { gap: 8, alignItems: "center" },
-  summaryAnswer: { fontSize: 16, fontWeight: "600" },
-  summaryMessage: { fontSize: 16, color: "#555" },
+  reflection: { gap: 8, alignItems: "center" },
+  reflectionAnswer: { fontSize: 16, fontWeight: "600" },
+  reflectionMessage: { fontSize: 16, color: "#555" },
   reflectButton: {
     paddingVertical: 14,
     borderRadius: 12,
