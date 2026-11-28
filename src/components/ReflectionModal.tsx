@@ -86,7 +86,7 @@ export function ReflectionModal({ visible, initial, onSave, onClose }: Reflectio
               accessibilityLabel="Reflection on today"
             />
 
-            <Text style={styles.sectionTitle}>Tomorrow's message</Text>
+            <Text style={styles.sectionTitle}>Tomorrow&apos;s message</Text>
             <TextInput
               style={styles.input}
               value={messageForTomorrow}

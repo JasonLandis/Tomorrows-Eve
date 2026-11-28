@@ -1,11 +1,14 @@
 import { ReflectionModal, type Reflection } from "@/components/ReflectionModal";
 import { useSettings } from "@/lib/settings";
+import { isHourInWindow, useCurrentHour } from "@/lib/time";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Index() {
-  const { allowSameDayEdits } = useSettings();
+  const { allowSameDayEdits, reflectionStartHour, reflectionEndHour } = useSettings();
+  const currentHour = useCurrentHour();
+  const isReflectionTime = isHourInWindow(currentHour, reflectionStartHour, reflectionEndHour);
 
   const [message, setMessage] = useState("Write the first chapter.");
   const [isEditing, setIsEditing] = useState(false);
@@ -84,17 +87,19 @@ export default function Index() {
         )}
       </ScrollView>
 
-      <SafeAreaView edges={["bottom"]} style={styles.footer}>
-        <Pressable
-          onPress={() => setIsReflecting(true)}
-          accessibilityRole="button"
-          style={styles.reflectButton}
-        >
-          <Text style={styles.reflectButtonText}>
-            {reflection ? "Edit reflection" : "Start reflection"}
-          </Text>
-        </Pressable>
-      </SafeAreaView>
+      {isReflectionTime && (
+        <SafeAreaView edges={["bottom"]} style={styles.footer}>
+          <Pressable
+            onPress={() => setIsReflecting(true)}
+            accessibilityRole="button"
+            style={styles.reflectButton}
+          >
+            <Text style={styles.reflectButtonText}>
+              {reflection ? "Edit reflection" : "Start reflection"}
+            </Text>
+          </Pressable>
+        </SafeAreaView>
+      )}
   
       <ReflectionModal
         visible={isReflecting}
