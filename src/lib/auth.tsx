@@ -1,9 +1,9 @@
-import { isAuthRetryableFetchError } from "@supabase/supabase-js";
+import { isAuthRetryableFetchError, type User } from "@supabase/supabase-js";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { AppState } from "react-native";
 import { supabase } from "./supabase";
 
-const AuthContext = createContext<string | null>(null);
+const AuthContext = createContext<User | null>(null);
 
 let signingIn: Promise<void> | null = null;
 
@@ -25,14 +25,20 @@ function ensureSession(): Promise<void> {
   return signingIn;
 }
 
+export async function signOut(): Promise<void> {
+  const { error } = await supabase.auth.signOut({ scope: "local" });
+  if (error) throw error;
+  await ensureSession();
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [userId, setUserId] = useState<string | null>(null);
+  const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUserId(session?.user.id ?? null);
+      setUser(session?.user ?? null);
     });
 
     ensureSession();
@@ -47,9 +53,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  return <AuthContext.Provider value={userId}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={user}>{children}</AuthContext.Provider>;
+}
+
+export function useUser(): User | null {
+  return useContext(AuthContext);
 }
 
 export function useUserId(): string | null {
-  return useContext(AuthContext);
+  return useUser()?.id ?? null;
 }

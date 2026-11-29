@@ -40,7 +40,8 @@ Backend is Supabase (`@supabase/supabase-js`). Docs: https://supabase.com/docs/r
 
 - The single client lives in `src/lib/supabase.ts`. Don't create others. The session is persisted via `expo-sqlite/localStorage`; keep it that way.
 - All queries go in `src/lib/` (e.g. `entries.ts`), not in screens or components. Check `error` and throw it.
-- Auth is anonymous sign-in (`src/lib/auth.tsx`). Get the current user with `useUserId()`.
+- Auth (`src/lib/auth.tsx`): every user starts as an anonymous Supabase user. Get the current user with `useUser()` / `useUserId()`; `user.is_anonymous` says whether they have an account.
+- Accounts (`src/lib/account.ts`): Sign in with Apple and Google. "Create account" links the provider to the current anonymous user with `linkIdentity` (same user id, entries kept); "Sign in" switches to an existing account. Apple on iOS uses the native sheet + `signInWithIdToken`/`linkIdentity` with a nonce; everything else uses the browser OAuth flow (`expo-web-browser`, PKCE, `exchangeCodeForSession`).
 - Env vars: `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local` (gitignored). EAS builds need them set as EAS environment variables too. Never put the service-role/secret key in an `EXPO_PUBLIC_` variable; those ship in the app bundle.
 - There are no migrations. The schema below is the source of truth for agents and is edited by hand in the Supabase dashboard. Don't change the schema or policies without asking, and whenever the table or its policies change, update this section to match.
 

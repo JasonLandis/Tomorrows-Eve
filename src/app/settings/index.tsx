@@ -1,24 +1,15 @@
+import { AccountSection } from "@/components/AccountSection";
+import { confirmAction } from "@/lib/confirm";
 import { MAX_DAY_END_HOUR, useSettings, type AppearanceSetting } from "@/lib/settings";
 import { formatHour } from "@/lib/time";
 import { createThemedStyles } from "@/theme";
-import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 const APPEARANCE_OPTIONS: { value: AppearanceSetting; label: string }[] = [
   { value: "system", label: "System" },
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
 ];
-
-function confirmReset(title: string, message: string, onConfirm: () => void) {
-  if (process.env.EXPO_OS === "web") {
-    if (window.confirm(`${title}\n\n${message}`)) onConfirm();
-    return;
-  }
-  Alert.alert(title, message, [
-    { text: "Cancel", style: "cancel" },
-    { text: "Reset", style: "destructive", onPress: onConfirm },
-  ]);
-}
 
 export default function Settings() {
   const {
@@ -38,6 +29,8 @@ export default function Settings() {
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic"
     >
+      <AccountSection />
+
       <View style={styles.section}>
         <Text style={styles.label}>Appearance</Text>
         <View style={styles.segmented} accessibilityRole="radiogroup">
@@ -83,7 +76,14 @@ export default function Settings() {
       </View>
 
       <Pressable
-        onPress={() => confirmReset("Reset settings?", "All settings will go back to their default values.", resetToDefaults)}
+        onPress={() =>
+          confirmAction(
+            "Reset settings?",
+            "All settings will go back to their default values.",
+            "Reset",
+            resetToDefaults
+          )
+        }
         accessibilityRole="button"
         hitSlop={8}
         style={styles.resetButton}
