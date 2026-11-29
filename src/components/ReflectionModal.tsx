@@ -1,4 +1,5 @@
 import { MAX_TEXT_LENGTH } from "@/lib/entries";
+import { createThemedStyles, useAppTheme } from "@/theme";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -32,6 +33,8 @@ export function ReflectionModal({ visible, initial, onSave, onClose }: Reflectio
   
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const styles = useStyles();
+  const { colors, dark } = useAppTheme();
 
   function loadDrafts() {
     setSatisfied(initial?.satisfied ?? null);
@@ -106,6 +109,8 @@ export function ReflectionModal({ visible, initial, onSave, onClose }: Reflectio
               value={reflectionMessage}
               onChangeText={setReflectionMessage}
               placeholder="Reflection on today..."
+              placeholderTextColor={colors.textMuted}
+              keyboardAppearance={dark ? "dark" : "light"}
               multiline
               maxLength={MAX_TEXT_LENGTH}
               accessibilityLabel="Reflection on today"
@@ -117,6 +122,8 @@ export function ReflectionModal({ visible, initial, onSave, onClose }: Reflectio
               value={messageForTomorrow}
               onChangeText={setMessageForTomorrow}
               placeholder="Write tomorrow's message..."
+              placeholderTextColor={colors.textMuted}
+              keyboardAppearance={dark ? "dark" : "light"}
               multiline
               maxLength={MAX_TEXT_LENGTH}
               accessibilityLabel="Tomorrow's message"
@@ -135,6 +142,7 @@ type ChoiceButtonProps = {
 };
 
 function ChoiceButton({ label, selected, onPress }: ChoiceButtonProps) {
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -147,43 +155,44 @@ function ChoiceButton({ label, selected, onPress }: ChoiceButtonProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1 },
+const useStyles = createThemedStyles((t) => ({
+  screen: { flex: 1, backgroundColor: t.colors.background },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 24,
-    paddingVertical: 16,
+    paddingHorizontal: t.spacing.xl,
+    paddingVertical: t.spacing.lg,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#ccc",
+    borderBottomColor: t.colors.border,
   },
-  title: { fontSize: 17, fontWeight: "600" },
-  action: { fontSize: 16, fontWeight: "600", color: "#2f6fde" },
-  secondaryAction: { fontSize: 16, color: "#888" },
+  title: { fontSize: t.fontSize.headline, fontWeight: "600", color: t.colors.text },
+  action: { fontSize: t.fontSize.body, fontWeight: "600", color: t.colors.primary },
+  secondaryAction: { fontSize: t.fontSize.body, color: t.colors.textMuted },
   disabled: { opacity: 0.4 },
-  error: { fontSize: 14, color: "#c0392b" },
-  content: { gap: 12, padding: 24 },
-  sectionTitle: { fontSize: 14, color: "#888", textTransform: "uppercase" },
-  choices: { flexDirection: "row", gap: 12, marginBottom: 20 },
+  error: { fontSize: t.fontSize.subhead, color: t.colors.danger },
+  content: { gap: t.spacing.md, padding: t.spacing.xl },
+  sectionTitle: { fontSize: t.fontSize.subhead, color: t.colors.textMuted, textTransform: "uppercase" },
+  choices: { flexDirection: "row", gap: t.spacing.md, marginBottom: 20 },
   choice: {
     flex: 1,
-    paddingVertical: 12,
-    borderRadius: 12,
+    paddingVertical: t.spacing.md,
+    borderRadius: t.radius.md,
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: t.colors.border,
     alignItems: "center",
   },
-  choiceSelected: { backgroundColor: "#2f6fde", borderColor: "#2f6fde" },
-  choiceText: { fontSize: 16, fontWeight: "600" },
-  choiceTextSelected: { color: "#fff" },
+  choiceSelected: { backgroundColor: t.colors.primary, borderColor: t.colors.primary },
+  choiceText: { fontSize: t.fontSize.body, fontWeight: "600", color: t.colors.text },
+  choiceTextSelected: { color: t.colors.onPrimary },
   input: {
     minHeight: 140,
-    padding: 12,
-    borderRadius: 12,
+    padding: t.spacing.md,
+    borderRadius: t.radius.md,
     borderWidth: 1,
-    borderColor: "#ccc",
-    fontSize: 16,
-    textAlignVertical: "top"
+    borderColor: t.colors.border,
+    fontSize: t.fontSize.body,
+    color: t.colors.text,
+    textAlignVertical: "top",
   },
-});
+}));

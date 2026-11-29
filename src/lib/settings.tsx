@@ -14,7 +14,7 @@ const DAY_END_KEY = "settings.dayEndHour";
 
 const DEFAULTS = {
   reflectionStartHour: 21, // 9 PM
-  dayEndHour: 0, // midnight
+  dayEndHour: 0, // Midnight
 };
 
 export const MAX_DAY_END_HOUR = 6;

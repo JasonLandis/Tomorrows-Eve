@@ -3,7 +3,8 @@ import { getEntry, type Entry } from "@/lib/entries";
 import { formatDay } from "@/lib/time";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text } from "react-native";
+import { createThemedStyles, useAppTheme } from "@/theme";
+import { ActivityIndicator, ScrollView, Text } from "react-native";
 
 export default function EntryDetail() {
   const { day } = useLocalSearchParams<{ day: string }>();
@@ -11,6 +12,8 @@ export default function EntryDetail() {
 
   const [entry, setEntry] = useState<Entry | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
+  const styles = useStyles();
+  const { colors } = useAppTheme();
 
   useEffect(() => {
     if (!userId || !day) return;
@@ -37,7 +40,7 @@ export default function EntryDetail() {
       {error ? (
         <Text style={styles.error}>Couldn&apos;t load entry: {error}</Text>
       ) : entry === undefined ? (
-        <ActivityIndicator />
+        <ActivityIndicator color={colors.textMuted} />
       ) : entry === null ? (
         <Text style={styles.muted}>No entry for this day</Text>
       ) : (
@@ -57,17 +60,17 @@ export default function EntryDetail() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1 },
+const useStyles = createThemedStyles((t) => ({
+  screen: { flex: 1, backgroundColor: t.colors.background },
   content: {
     alignItems: "center",
-    gap: 16,
-    paddingHorizontal: 24,
-    paddingTop: 32,
+    gap: t.spacing.lg,
+    paddingHorizontal: t.spacing.xl,
+    paddingTop: t.spacing.xxl,
   },
-  message: { fontSize: 22, fontWeight: "600", textAlign: "center" },
-  text: { fontSize: 18 },
-  reflection: { fontSize: 16, color: "#555", textAlign: "center" },
-  muted: { fontSize: 16, color: "#888" },
-  error: { fontSize: 16, color: "#c0392b", textAlign: "center" },
-});
+  message: { fontSize: 22, fontWeight: "600", textAlign: "center", color: t.colors.text },
+  text: { fontSize: 18, color: t.colors.text },
+  reflection: { fontSize: t.fontSize.body, color: t.colors.textSecondary, textAlign: "center" },
+  muted: { fontSize: t.fontSize.body, color: t.colors.textMuted },
+  error: { fontSize: t.fontSize.body, color: t.colors.danger, textAlign: "center" },
+}));

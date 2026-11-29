@@ -4,7 +4,8 @@ import { getEntries, saveReflection, type Entry } from "@/lib/entries";
 import { useSettings } from "@/lib/settings";
 import { addDays, formatDay, getAppDay, isHourInWindow, useNow } from "@/lib/time";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { createThemedStyles, useAppTheme } from "@/theme";
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Index() {
@@ -24,6 +25,8 @@ function TodayScreen({ day, currentHour }: TodayScreenProps) {
   const { reflectionStartHour, dayEndHour } = useSettings();
   const isReflectionTime = isHourInWindow(currentHour, reflectionStartHour, dayEndHour);
   const [isReflecting, setIsReflecting] = useState(false);
+  const styles = useStyles();
+  const { colors } = useAppTheme();
 
   const userId = useUserId();
   
@@ -94,7 +97,7 @@ function TodayScreen({ day, currentHour }: TodayScreenProps) {
           {loadError ? (
             <Text style={styles.error}>Couldn&apos;t load today: {loadError}</Text>
           ) : !loaded ? (
-            <ActivityIndicator />
+            <ActivityIndicator color={colors.textMuted} />
           ) : (
             <Text style={[styles.message, message === "" && styles.noMessage]}>
               {message === "" ? "No message set for today" : message}
@@ -139,28 +142,37 @@ function TodayScreen({ day, currentHour }: TodayScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1 },
+const useStyles = createThemedStyles((t) => ({
+  screen: { flex: 1, backgroundColor: t.colors.background },
   content: {
-    gap: 32,
-    paddingHorizontal: 24,
-    paddingTop: 32,
-    paddingBottom: 24,
+    gap: t.spacing.xxl,
+    paddingHorizontal: t.spacing.xl,
+    paddingTop: t.spacing.xxl,
+    paddingBottom: t.spacing.xl,
   },
-  messageSection: { alignItems: "center", gap: 16 },
-  date: { fontSize: 14, color: "#888", textTransform: "uppercase" },
-  message: { fontSize: 24, fontWeight: "600", textAlign: "center" },
+  messageSection: { alignItems: "center", gap: t.spacing.lg },
+  date: { fontSize: t.fontSize.subhead, color: t.colors.textMuted, textTransform: "uppercase" },
+  message: {
+    fontSize: t.fontSize.largeTitle,
+    fontWeight: "600",
+    textAlign: "center",
+    color: t.colors.text,
+  },
   noMessage: { opacity: 0.4, fontStyle: "italic" },
-  error: { fontSize: 16, color: "#c0392b", textAlign: "center" },
-  footer: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 12 },
-  reflection: { gap: 8, alignItems: "center" },
-  reflectionAnswer: { fontSize: 16, fontWeight: "600" },
-  reflectionMessage: { fontSize: 16, color: "#555" },
+  error: { fontSize: t.fontSize.body, color: t.colors.danger, textAlign: "center" },
+  footer: {
+    paddingHorizontal: t.spacing.xl,
+    paddingVertical: t.spacing.md,
+    backgroundColor: t.colors.background,
+  },
+  reflection: { gap: t.spacing.sm, alignItems: "center" },
+  reflectionAnswer: { fontSize: t.fontSize.body, fontWeight: "600", color: t.colors.text },
+  reflectionMessage: { fontSize: t.fontSize.body, color: t.colors.textSecondary },
   reflectButton: {
     paddingVertical: 14,
-    borderRadius: 12,
-    backgroundColor: "#2f6fde",
+    borderRadius: t.radius.md,
+    backgroundColor: t.colors.primary,
     alignItems: "center",
   },
-  reflectButtonText: { fontSize: 16, fontWeight: "600", color: "#fff" },
-});
+  reflectButtonText: { fontSize: t.fontSize.body, fontWeight: "600", color: t.colors.onPrimary },
+}));

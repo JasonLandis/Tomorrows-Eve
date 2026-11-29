@@ -1,6 +1,7 @@
 import { MAX_DAY_END_HOUR, useSettings } from "@/lib/settings";
 import { formatHour } from "@/lib/time";
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { createThemedStyles } from "@/theme";
+import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 
 function confirmReset(title: string, message: string, onConfirm: () => void) {
   if (process.env.EXPO_OS === "web") {
@@ -21,6 +22,7 @@ export default function Settings() {
     setDayEndHour,
     resetToDefaults,
   } = useSettings();
+  const styles = useStyles();
 
   return (
     <ScrollView
@@ -83,6 +85,7 @@ function HourStepper({ label, hour, onChange, min, max }: HourStepperProps) {
   const hasLimits = min !== undefined && max !== undefined;
   const canGoEarlier = !hasLimits || hour > min;
   const canGoLater = !hasLimits || hour < max;
+  const styles = useStyles();
 
   return (
     <View style={styles.row}>
@@ -112,30 +115,30 @@ function HourStepper({ label, hour, onChange, min, max }: HourStepperProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1 },
+const useStyles = createThemedStyles((t) => ({
+  screen: { flex: 1, backgroundColor: t.colors.background },
   content: {
-    gap: 32,
-    paddingHorizontal: 24,
-    paddingTop: 32,
+    gap: t.spacing.xxl,
+    paddingHorizontal: t.spacing.xl,
+    paddingTop: t.spacing.xxl,
   },
-  section: { gap: 12 },
-  row: { flexDirection: "row", alignItems: "center", gap: 16 },
-  rowText: { flex: 1, gap: 4 },
-  label: { fontSize: 17 },
-  hint: { fontSize: 13, color: "#888" },
+  section: { gap: t.spacing.md },
+  row: { flexDirection: "row", alignItems: "center", gap: t.spacing.lg },
+  rowText: { flex: 1, gap: t.spacing.xs },
+  label: { fontSize: t.fontSize.headline, color: t.colors.text },
+  hint: { fontSize: t.fontSize.footnote, color: t.colors.textMuted },
   stepButton: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: t.radius.full,
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: t.colors.border,
     alignItems: "center",
     justifyContent: "center",
   },
-  stepButtonText: { fontSize: 20, color: "#2f6fde" },
+  stepButtonText: { fontSize: t.fontSize.title, color: t.colors.primary },
   disabled: { opacity: 0.3 },
-  hourText: { width: 84, fontSize: 17, textAlign: "center" },
-  resetButton: { alignSelf: "center", paddingVertical: 8 },
-  resetButtonText: { fontSize: 16, color: "#d33" },
-});
+  hourText: { width: 84, fontSize: t.fontSize.headline, textAlign: "center", color: t.colors.text },
+  resetButton: { alignSelf: "center", paddingVertical: t.spacing.sm },
+  resetButtonText: { fontSize: t.fontSize.body, color: t.colors.danger },
+}));
