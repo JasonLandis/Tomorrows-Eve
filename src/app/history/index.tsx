@@ -2,18 +2,20 @@ import { useUserId } from "@/lib/auth";
 import { listEntries, type Entry } from "@/lib/entries";
 import { useSettings } from "@/lib/settings";
 import { getAppDay, useNow } from "@/lib/time";
+import { createThemedStyles, useAppTheme } from "@/theme";
 import { Link, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { createThemedStyles, useAppTheme } from "@/theme";
 import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native";
 
 export default function History() {
   const userId = useUserId();
+  
   const { dayEndHour } = useSettings();
   const today = getAppDay(useNow(), dayEndHour);
 
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  
   const styles = useStyles();
   const { colors } = useAppTheme();
 

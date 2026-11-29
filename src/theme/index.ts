@@ -1,32 +1,17 @@
 import { DarkTheme, DefaultTheme } from "expo-router";
 import { StyleSheet, useColorScheme } from "react-native";
 
-// ---------------------------------------------------------------------------
-// Tokens
-// ---------------------------------------------------------------------------
-
-/** Semantic colors. Reference these by role, never by raw hex in components. */
 export type ThemeColors = {
-  /** Screen background. */
-  background: string;
-  /** Raised surfaces on top of the background: list rows, cards. */
-  surface: string;
-  /** Navigation headers and tab bars. */
-  card: string;
-  /** Primary text. */
-  text: string;
-  /** Body text that should sit one step below primary (e.g. reflection text). */
-  textSecondary: string;
-  /** Labels, hints, dates, placeholders. */
-  textMuted: string;
-  /** Hairlines, input outlines, unselected button outlines. */
-  border: string;
-  /** Brand/accent color: buttons, links, selected states, tab tint. */
-  primary: string;
-  /** Text/icons drawn on top of `primary`. */
-  onPrimary: string;
-  /** Errors and destructive actions. */
-  danger: string;
+  background: string; // Screen background
+  surface: string; // Raised surfaces on top of the background: list rows, cards
+  card: string; // Navigation headers and tab bars
+  text: string; // Primary text
+  textSecondary: string; // Body text that should sit one step below primary
+  textMuted: string; // Labels, hints, dates, placeholders
+  border: string; // Hairlines, input outlines, unselected button outlines
+  primary: string; // Brand/accent color: buttons, links, selected states, tab tint
+  onPrimary: string; // Text/icons drawn on top of `primary`
+  danger: string; // Errors and destructive actions
 };
 
 const lightColors: ThemeColors = {
@@ -55,7 +40,6 @@ const darkColors: ThemeColors = {
   danger: "#ff6b5e",
 };
 
-/** Spacing scale for padding, margins and gaps. */
 export const spacing = {
   xs: 4,
   sm: 8,
@@ -70,7 +54,6 @@ export const radius = {
   full: 999,
 } as const;
 
-/** Font sizes, roughly following iOS text styles. */
 export const fontSize = {
   caption: 12,
   footnote: 13,
@@ -94,38 +77,12 @@ const themes: Record<"light" | "dark", Theme> = {
   dark: { dark: true, colors: darkColors, spacing, radius, fontSize },
 };
 
-// ---------------------------------------------------------------------------
-// Hooks
-// ---------------------------------------------------------------------------
-
-/** Whatever `StyleSheet.create` accepts (RN 0.88 no longer exports `NamedStyles`). */
 type StyleSheetInput = Parameters<typeof StyleSheet.create>[0];
 
-/**
- * The active theme, following the device's light/dark setting.
- * Re-renders the component when the user switches modes.
- */
 export function useAppTheme(): Theme {
   return useColorScheme() === "dark" ? themes.dark : themes.light;
 }
 
-/**
- * Defines a component's styles in terms of the theme.
- *
- * Both variants are built once with `StyleSheet.create` when the module loads; the
- * returned hook just picks the one matching the current color scheme, so there is no
- * per-render cost.
- *
- * @example
- * const useStyles = createThemedStyles((t) => ({
- *   title: { color: t.colors.text, fontSize: t.fontSize.headline },
- * }));
- *
- * function Title() {
- *   const styles = useStyles();
- *   return <Text style={styles.title}>Hi</Text>;
- * }
- */
 export function createThemedStyles<S extends StyleSheetInput>(
   factory: (theme: Theme) => S
 ): () => Readonly<S> {
@@ -138,11 +95,6 @@ export function createThemedStyles<S extends StyleSheetInput>(
   };
 }
 
-// ---------------------------------------------------------------------------
-// Navigation
-// ---------------------------------------------------------------------------
-
-/** React Navigation themes (headers, screen backgrounds) built from the tokens above. */
 export const navigationThemes = {
   light: {
     ...DefaultTheme,

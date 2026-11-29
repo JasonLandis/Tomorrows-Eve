@@ -33,6 +33,7 @@ export function ReflectionModal({ visible, initial, onSave, onClose }: Reflectio
   
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+
   const styles = useStyles();
   const { colors, dark } = useAppTheme();
 
@@ -43,7 +44,7 @@ export function ReflectionModal({ visible, initial, onSave, onClose }: Reflectio
     setSaveError(null);
   }
 
-  const canSave = satisfied !== null && messageForTomorrow.trim() !== "" && !saving;
+  const canSave = satisfied !== null && reflectionMessage.trim() !== "" && messageForTomorrow.trim() !== "" && !saving;
 
   async function handleSave() {
     setSaving(true);
@@ -103,12 +104,11 @@ export function ReflectionModal({ visible, initial, onSave, onClose }: Reflectio
               />
             </View>
 
-            <Text style={styles.sectionTitle}>Reflection message for today (optional)</Text>
+            <Text style={styles.sectionTitle}>Reflection message for today</Text>
             <TextInput
               style={styles.input}
               value={reflectionMessage}
               onChangeText={setReflectionMessage}
-              placeholder="Reflection on today..."
               placeholderTextColor={colors.textMuted}
               keyboardAppearance={dark ? "dark" : "light"}
               multiline
@@ -121,7 +121,6 @@ export function ReflectionModal({ visible, initial, onSave, onClose }: Reflectio
               style={styles.input}
               value={messageForTomorrow}
               onChangeText={setMessageForTomorrow}
-              placeholder="Write tomorrow's message..."
               placeholderTextColor={colors.textMuted}
               keyboardAppearance={dark ? "dark" : "light"}
               multiline

@@ -3,8 +3,8 @@ import { useUserId } from "@/lib/auth";
 import { getEntries, saveReflection, type Entry } from "@/lib/entries";
 import { useSettings } from "@/lib/settings";
 import { addDays, formatDay, getAppDay, isHourInWindow, useNow } from "@/lib/time";
-import { useEffect, useState } from "react";
 import { createThemedStyles, useAppTheme } from "@/theme";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -25,8 +25,6 @@ function TodayScreen({ day, currentHour }: TodayScreenProps) {
   const { reflectionStartHour, dayEndHour } = useSettings();
   const isReflectionTime = isHourInWindow(currentHour, reflectionStartHour, dayEndHour);
   const [isReflecting, setIsReflecting] = useState(false);
-  const styles = useStyles();
-  const { colors } = useAppTheme();
 
   const userId = useUserId();
   
@@ -36,6 +34,9 @@ function TodayScreen({ day, currentHour }: TodayScreenProps) {
 
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+
+  const styles = useStyles();
+  const { colors } = useAppTheme();
 
   useEffect(() => {
     if (!userId) return;
