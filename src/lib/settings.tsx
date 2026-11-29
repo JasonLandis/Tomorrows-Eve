@@ -11,17 +11,21 @@ type Settings = {
   setReflectionStartHour: (hour: number) => void;
   dayEndHour: number;
   setDayEndHour: (hour: number) => void;
+  reminderEnabled: boolean;
+  setReminderEnabled: (enabled: boolean) => void;
   resetToDefaults: () => void;
 };
 
 const APPEARANCE_KEY = "settings.appearance";
 const REFLECTION_START_KEY = "settings.reflectionStartHour";
 const DAY_END_KEY = "settings.dayEndHour";
+const REMINDER_KEY = "settings.reminderEnabled";
 
 const DEFAULTS = {
   appearance: "system" as AppearanceSetting,
   reflectionStartHour: 21, // 9 PM
   dayEndHour: 0, // Midnight
+  reminderEnabled: false,
 };
 
 export const MAX_DAY_END_HOUR = 6;
@@ -48,6 +52,15 @@ function readAppearance(): AppearanceSetting {
   }
 }
 
+function readBoolean(key: string, fallback: boolean): boolean {
+  try {
+    const stored = localStorage.getItem(key);
+    return stored === "true" ? true : stored === "false" ? false : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 function applyNativeAppearance(appearance: AppearanceSetting) {
   if (process.env.EXPO_OS === "web") return;
   Appearance.setColorScheme(appearance === "system" ? "auto" : appearance);
@@ -65,16 +78,21 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [dayEndHour, setDayEndHourState] = useState(() =>
     readHour(DAY_END_KEY, DEFAULTS.dayEndHour)
   );
+  const [reminderEnabled, setReminderEnabledState] = useState(() =>
+    readBoolean(REMINDER_KEY, DEFAULTS.reminderEnabled)
+  );
 
   function resetToDefaults() {
     setAppearanceState(DEFAULTS.appearance);
     applyNativeAppearance(DEFAULTS.appearance);
     setReflectionStartHourState(DEFAULTS.reflectionStartHour);
     setDayEndHourState(DEFAULTS.dayEndHour);
+    setReminderEnabledState(DEFAULTS.reminderEnabled);
 
     localStorage.removeItem(APPEARANCE_KEY);
     localStorage.removeItem(DAY_END_KEY);
     localStorage.removeItem(REFLECTION_START_KEY);
+    localStorage.removeItem(REMINDER_KEY);
   }
 
   function setAppearance(value: AppearanceSetting) {
@@ -93,6 +111,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(DAY_END_KEY, String(hour));
   }
 
+  function setReminderEnabled(enabled: boolean) {
+    setReminderEnabledState(enabled);
+    localStorage.setItem(REMINDER_KEY, String(enabled));
+  }
+
   return (
     <SettingsContext.Provider
       value={{
@@ -102,6 +125,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         setReflectionStartHour,
         dayEndHour,
         setDayEndHour,
+        reminderEnabled,
+        setReminderEnabled,
         resetToDefaults,
       }}
     >

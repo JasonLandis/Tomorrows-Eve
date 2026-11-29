@@ -1,6 +1,7 @@
 import { ReflectionModal, type Reflection } from "@/components/ReflectionModal";
 import { useUserId } from "@/lib/auth";
 import { getEntries, saveReflection, type Entry } from "@/lib/entries";
+import { syncReminders } from "@/lib/reminders";
 import { useSettings } from "@/lib/settings";
 import { addDays, formatLongDate, getAppDay, isHourInWindow, useNow } from "@/lib/time";
 import { createThemedStyles, useAppTheme } from "@/theme";
@@ -22,7 +23,7 @@ type TodayScreenProps = {
 };
 
 function TodayScreen({ day, currentHour }: TodayScreenProps) {
-  const { reflectionStartHour, dayEndHour } = useSettings();
+  const { reflectionStartHour, dayEndHour, reminderEnabled } = useSettings();
   const isReflectionTime = isHourInWindow(currentHour, reflectionStartHour, dayEndHour);
   const [isReflecting, setIsReflecting] = useState(false);
 
@@ -70,6 +71,7 @@ function TodayScreen({ day, currentHour }: TodayScreenProps) {
   async function handleSave(value: Reflection) {
     if (!userId) throw new Error("Not signed in yet. Try again in a moment.");
     await saveReflection(userId, day, tomorrow, value);
+    syncReminders({ enabled: reminderEnabled, dayEndHour, userId });
     setToday((prev) => ({
       day,
       message: prev?.message ?? null,

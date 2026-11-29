@@ -1,12 +1,13 @@
 # Tomorrow's Eve
 
-A minimalistic productivity app built with Expo and Supabase that suppors iOS, Android, and the web. Every night, the user enters a message describing what they wish to achieve the following day. The next day, they see that message when they open the app. Towards night time, they reflect on whether they achieved the goals they set for themselves by answering yes or no and leaving a reflection message. Users can view their historic data as well.
+A minimalistic productivity app built with Expo and Supabase that suppors iOS, Android, and the web. Every night, there is a reflection period that the user can set where they reflect on their day by answering a yes or no question on whether or not they feel satisfied about how their day went, writing a reflection message on their day, and writing what they wish to accomplish the following day. During the day, they can see the message that they left for themselves the previous day.
 
 ### Core ideas
 - The app is intentionally strict. You should not be able to edit historical data or your current day's message.
 - The user can remain entirely anonymous, but the data will only stick to their device. They can create an account if they choose.
 - There will be no streak system.
-- Historical data will only pull the latest 2 weeks. An additional 2 weeks will be pulled if the user scrolls down.
+- Historical data will handle all scenarios: days with both a message and a reflection, days without a message but with a reflection, days with a message but without a reflection, and completely empty entries.
+- The app is intentionally minimalistic. The intention is to not overcrowd the app with unnecessary features and settings.
 
 ### Future ideas
 - An AI agent that reads user's entries and can provide feedback.

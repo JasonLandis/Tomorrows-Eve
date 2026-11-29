@@ -1,4 +1,5 @@
 import { AuthProvider } from "@/lib/auth";
+import { useReminders } from "@/lib/reminders";
 import { SettingsProvider } from "@/lib/settings";
 import { navigationThemes, useAppTheme } from "@/theme";
 import { ThemeProvider } from "expo-router";
@@ -20,6 +21,7 @@ export default function RootLayout() {
 
 function ThemedTabs() {
   const theme = useAppTheme();
+  useReminders();
 
   return (
     <ThemeProvider value={theme.dark ? navigationThemes.dark : navigationThemes.light}>

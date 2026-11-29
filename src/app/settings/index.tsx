@@ -1,9 +1,11 @@
 import { AccountSection } from "@/components/AccountSection";
 import { confirmAction } from "@/lib/confirm";
+import { REMINDERS_SUPPORTED, requestReminderPermission } from "@/lib/reminders";
 import { MAX_DAY_END_HOUR, useSettings, type AppearanceSetting } from "@/lib/settings";
 import { formatHour } from "@/lib/time";
-import { createThemedStyles } from "@/theme";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { createThemedStyles, useAppTheme } from "@/theme";
+import { useState } from "react";
+import { Linking, Pressable, ScrollView, Switch, Text, View } from "react-native";
 
 const APPEARANCE_OPTIONS: { value: AppearanceSetting; label: string }[] = [
   { value: "system", label: "System" },
@@ -75,6 +77,8 @@ export default function Settings() {
         />
       </View>
 
+      {REMINDERS_SUPPORTED && <ReminderSetting />}
+
       <Pressable
         onPress={() =>
           confirmAction(
@@ -91,6 +95,53 @@ export default function Settings() {
         <Text style={styles.resetButtonText}>Reset to defaults</Text>
       </Pressable>
     </ScrollView>
+  );
+}
+
+function ReminderSetting() {
+  const { reminderEnabled, setReminderEnabled, dayEndHour } = useSettings();
+  const { colors } = useAppTheme();
+  const styles = useStyles();
+  const [blocked, setBlocked] = useState(false);
+
+  async function toggle(enabled: boolean) {
+    setBlocked(false);
+    if (!enabled) {
+      setReminderEnabled(false);
+      return;
+    }
+    if (await requestReminderPermission()) {
+      setReminderEnabled(true);
+    } else {
+      setBlocked(true);
+    }
+  }
+
+  return (
+    <View style={styles.section}>
+      <View style={styles.row}>
+        <View style={styles.rowText}>
+          <Text style={styles.label}>Reflection reminder</Text>
+          <Text style={styles.hint}>
+            Get a notification at {formatHour((dayEndHour + 23) % 24)}, one hour before your
+            reflection period ends, if you haven&apos;t reflected yet.
+          </Text>
+        </View>
+        <Switch
+          value={reminderEnabled}
+          onValueChange={toggle}
+          trackColor={{ true: colors.primary }}
+          accessibilityLabel="Reflection reminder"
+        />
+      </View>
+      {blocked && (
+        <Pressable onPress={() => Linking.openSettings()} accessibilityRole="button">
+          <Text style={styles.warning}>
+            Notifications are turned off for this app. Tap to open Settings and allow them.
+          </Text>
+        </Pressable>
+      )}
+    </View>
   );
 }
 
@@ -148,6 +199,7 @@ const useStyles = createThemedStyles((t) => ({
   rowText: { flex: 1, gap: t.spacing.xs },
   label: { fontSize: t.fontSize.headline, color: t.colors.text },
   hint: { fontSize: t.fontSize.footnote, color: t.colors.textMuted },
+  warning: { fontSize: t.fontSize.footnote, color: t.colors.danger },
   stepButton: {
     width: 36,
     height: 36,
