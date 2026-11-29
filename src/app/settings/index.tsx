@@ -1,7 +1,13 @@
-import { MAX_DAY_END_HOUR, useSettings } from "@/lib/settings";
+import { MAX_DAY_END_HOUR, useSettings, type AppearanceSetting } from "@/lib/settings";
 import { formatHour } from "@/lib/time";
 import { createThemedStyles } from "@/theme";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+
+const APPEARANCE_OPTIONS: { value: AppearanceSetting; label: string }[] = [
+  { value: "system", label: "System" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
 
 function confirmReset(title: string, message: string, onConfirm: () => void) {
   if (process.env.EXPO_OS === "web") {
@@ -16,6 +22,8 @@ function confirmReset(title: string, message: string, onConfirm: () => void) {
 
 export default function Settings() {
   const {
+    appearance,
+    setAppearance,
     reflectionStartHour,
     setReflectionStartHour,
     dayEndHour,
@@ -31,29 +39,42 @@ export default function Settings() {
       contentInsetAdjustmentBehavior="automatic"
     >
       <View style={styles.section}>
-        <View style={styles.rowText}>
-          <Text style={styles.label}>Reflection</Text>
-          <Text style={styles.hint}>
-            The Start reflection button shows from this time until your day ends
-            ({formatHour(dayEndHour)}).
-          </Text>
+        <Text style={styles.label}>Appearance</Text>
+        <View style={styles.segmented} accessibilityRole="radiogroup">
+          {APPEARANCE_OPTIONS.map(({ value, label }) => {
+            const selected = appearance === value;
+            return (
+              <Pressable
+                key={value}
+                onPress={() => setAppearance(value)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: selected }}
+                style={[styles.segment, selected && styles.segmentSelected]}
+              >
+                <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>
+                  {label}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
-        <HourStepper 
-          label="Shows at" 
-          hour={reflectionStartHour} 
-          onChange={setReflectionStartHour}
-        />
       </View>
 
       <View style={styles.section}>
         <View style={styles.rowText}>
-          <Text style={styles.label}>End of day</Text>
+          <Text style={styles.label}>Reflection period</Text>
           <Text style={styles.hint}>
-            Until this time, you&apos;ll still see the previous day&apos;s message.
+            The Start reflection button shows during this period. Your day ends when the period
+            ends, so until then you&apos;ll still see the previous day&apos;s message.
           </Text>
         </View>
         <HourStepper
-          label="Day ends at"
+          label="Starts at"
+          hour={reflectionStartHour}
+          onChange={setReflectionStartHour}
+        />
+        <HourStepper
+          label="Ends at"
           hour={dayEndHour}
           onChange={setDayEndHour}
           min={0}
@@ -138,6 +159,17 @@ const useStyles = createThemedStyles((t) => ({
   },
   stepButtonText: { fontSize: t.fontSize.title, color: t.colors.primary },
   disabled: { opacity: 0.3 },
+  segmented: {
+    flexDirection: "row",
+    borderWidth: 1,
+    borderColor: t.colors.border,
+    borderRadius: t.radius.md,
+    overflow: "hidden",
+  },
+  segment: { flex: 1, alignItems: "center", paddingVertical: t.spacing.sm },
+  segmentSelected: { backgroundColor: t.colors.primary },
+  segmentText: { fontSize: t.fontSize.body, color: t.colors.text },
+  segmentTextSelected: { color: t.colors.onPrimary, fontWeight: "600" },
   hourText: { width: 84, fontSize: t.fontSize.headline, textAlign: "center", color: t.colors.text },
   resetButton: { alignSelf: "center", paddingVertical: t.spacing.sm },
   resetButtonText: { fontSize: t.fontSize.body, color: t.colors.danger },

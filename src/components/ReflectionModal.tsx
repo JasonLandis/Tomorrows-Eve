@@ -90,7 +90,7 @@ export function ReflectionModal({ visible, initial, onSave, onClose }: Reflectio
 
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             {saveError && <Text style={styles.error}>{saveError}</Text>}
-            <Text style={styles.sectionTitle}>Are you satisfied?</Text>
+            <Text style={styles.sectionTitle}>Am I satisfied with how today went?</Text>
             <View style={styles.choices}>
               <ChoiceButton
                 label="Yes"
@@ -104,7 +104,7 @@ export function ReflectionModal({ visible, initial, onSave, onClose }: Reflectio
               />
             </View>
 
-            <Text style={styles.sectionTitle}>Reflection message for today</Text>
+            <Text style={styles.sectionTitle}>How did today go?</Text>
             <TextInput
               style={styles.input}
               value={reflectionMessage}
@@ -116,7 +116,7 @@ export function ReflectionModal({ visible, initial, onSave, onClose }: Reflectio
               accessibilityLabel="Reflection on today"
             />
 
-            <Text style={styles.sectionTitle}>Tomorrow&apos;s message</Text>
+            <Text style={styles.sectionTitle}>What will I accomplish tomorrow?</Text>
             <TextInput
               style={styles.input}
               value={messageForTomorrow}
@@ -193,5 +193,6 @@ const useStyles = createThemedStyles((t) => ({
     fontSize: t.fontSize.body,
     color: t.colors.text,
     textAlignVertical: "top",
+    marginBottom: 20
   },
 }));

@@ -1,3 +1,4 @@
+import { useSettings } from "@/lib/settings";
 import { DarkTheme, DefaultTheme } from "expo-router";
 import { StyleSheet, useColorScheme } from "react-native";
 
@@ -15,28 +16,28 @@ export type ThemeColors = {
 };
 
 const lightColors: ThemeColors = {
-  background: "#ffffff",
-  surface: "#f2f2f2",
-  card: "#ffffff",
+  background: "#e8e8ed",
+  surface: "#ffffff",
+  card: "#e8e8ed",
   text: "#111111",
   textSecondary: "#555555",
-  textMuted: "#888888",
-  border: "#cccccc",
-  primary: "#2f6fde",
+  textMuted: "#78787d",
+  border: "#c7c7cc",
+  primary: "#2e7d32",
   onPrimary: "#ffffff",
   danger: "#c0392b",
 };
 
 const darkColors: ThemeColors = {
-  background: "#000000",
-  surface: "#1c1c1e",
-  card: "#121212",
+  background: "#1c1c1e",
+  surface: "#2c2c2e",
+  card: "#1c1c1e",
   text: "#f2f2f2",
   textSecondary: "#b4b4b8",
   textMuted: "#8e8e93",
-  border: "#3a3a3c",
-  primary: "#4a84f0",
-  onPrimary: "#ffffff",
+  border: "#48484a",
+  primary: "#5cc06a",
+  onPrimary: "#0a1f0d",
   danger: "#ff6b5e",
 };
 
@@ -80,7 +81,10 @@ const themes: Record<"light" | "dark", Theme> = {
 type StyleSheetInput = Parameters<typeof StyleSheet.create>[0];
 
 export function useAppTheme(): Theme {
-  return useColorScheme() === "dark" ? themes.dark : themes.light;
+  const { appearance } = useSettings();
+  const systemScheme = useColorScheme();
+  const scheme = appearance === "system" ? systemScheme : appearance;
+  return scheme === "dark" ? themes.dark : themes.light;
 }
 
 export function createThemedStyles<S extends StyleSheetInput>(
