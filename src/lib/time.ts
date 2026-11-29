@@ -36,14 +36,32 @@ export function addDays(day: string, amount: number): string {
   return `${d.getFullYear()}-${m}-${dd}`;
 }
 
-// "2026-11-28" → "Saturday, November 28"
-export function formatDay(day: string): string {
+// daysBetween("2026-11-25", "2026-11-28") → 3
+export function daysBetween(from: string, to: string): number {
+  const [y1, m1, d1] = from.split("-").map(Number);
+  const [y2, m2, d2] = to.split("-").map(Number);
+  return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86_400_000);
+}
+
+// "2026-11-28" → "November 28th, 2026"
+export function formatLongDate(day: string): string {
   const [year, month, date] = day.split("-").map(Number);
-  return new Date(year, month - 1, date).toLocaleDateString(undefined, {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-  });
+  const monthName = new Date(year, month - 1, date).toLocaleDateString("en-US", { month: "long" });
+  return `${monthName} ${date}${ordinalSuffix(date)}, ${year}`;
+}
+
+function ordinalSuffix(n: number): string {
+  if (n % 100 >= 11 && n % 100 <= 13) return "th";
+  switch (n % 10) {
+    case 1:
+      return "st";
+    case 2:
+      return "nd";
+    case 3:
+      return "rd";
+    default:
+      return "th";
+  }
 }
 
 // The current time, refreshes every 60 seconds and when the app re-enters the foreground

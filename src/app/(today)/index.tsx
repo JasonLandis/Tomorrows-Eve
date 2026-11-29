@@ -2,7 +2,7 @@ import { ReflectionModal, type Reflection } from "@/components/ReflectionModal";
 import { useUserId } from "@/lib/auth";
 import { getEntries, saveReflection, type Entry } from "@/lib/entries";
 import { useSettings } from "@/lib/settings";
-import { addDays, formatDay, getAppDay, isHourInWindow, useNow } from "@/lib/time";
+import { addDays, formatLongDate, getAppDay, isHourInWindow, useNow } from "@/lib/time";
 import { createThemedStyles, useAppTheme } from "@/theme";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
@@ -94,7 +94,7 @@ function TodayScreen({ day, currentHour }: TodayScreenProps) {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.messageSection}>
-          <Text style={styles.date}>{formatDay(day)}</Text>
+          <Text style={styles.date}>{formatLongDate(day)}</Text>
           {loadError ? (
             <Text style={styles.error}>Couldn&apos;t load today: {loadError}</Text>
           ) : !loaded ? (
@@ -105,18 +105,6 @@ function TodayScreen({ day, currentHour }: TodayScreenProps) {
             </Text>
           )}
         </View>
-
-        {reflection && (
-          <View style={styles.reflection}>
-            <Text style={styles.reflectionAnswer}>
-              {reflection.satisfied ? "✅ Satisfied" : "❌ Not satisfied"}
-            </Text>
-            {reflection.reflectionMessage !== "" && (
-              <Text style={styles.reflectionMessage}>{reflection.reflectionMessage}</Text>
-            )}
-            <Text style={styles.reflectionMessage}>{reflection.messageForTomorrow}</Text>
-          </View>
-        )}
       </ScrollView>
 
       {isReflectionTime && loaded && (
@@ -124,9 +112,9 @@ function TodayScreen({ day, currentHour }: TodayScreenProps) {
           <Pressable
             onPress={() => setIsReflecting(true)}
             accessibilityRole="button"
-            style={styles.reflectButton}
+            style={[styles.reflectButton, reflection && styles.reflectButtonDone]}
           >
-            <Text style={styles.reflectButtonText}>
+            <Text style={[styles.reflectButtonText, reflection && styles.reflectButtonTextDone]}>
               {reflection ? "Edit reflection" : "Start reflection"}
             </Text>
           </Pressable>
@@ -172,8 +160,12 @@ const useStyles = createThemedStyles((t) => ({
   reflectButton: {
     paddingVertical: 14,
     borderRadius: t.radius.md,
+    borderWidth: 2,
+    borderColor: t.colors.primary,
     backgroundColor: t.colors.primary,
     alignItems: "center",
   },
+  reflectButtonDone: { backgroundColor: "transparent" },
   reflectButtonText: { fontSize: t.fontSize.body, fontWeight: "600", color: t.colors.onPrimary },
+  reflectButtonTextDone: { color: t.colors.primary },
 }));

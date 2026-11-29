@@ -1,6 +1,6 @@
 import { useUserId } from "@/lib/auth";
 import { getEntry, type Entry } from "@/lib/entries";
-import { formatDay } from "@/lib/time";
+import { formatLongDate } from "@/lib/time";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { createThemedStyles, useAppTheme } from "@/theme";
@@ -36,7 +36,7 @@ export default function EntryDetail() {
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic"
     >
-      <Stack.Screen options={{ title: day ? formatDay(day) : "" }} />
+      <Stack.Screen options={{ title: day ? formatLongDate(day) : "" }} />
       {error ? (
         <Text style={styles.error}>Couldn&apos;t load entry: {error}</Text>
       ) : entry === undefined ? (
@@ -45,14 +45,21 @@ export default function EntryDetail() {
         <Text style={styles.muted}>No entry for this day</Text>
       ) : (
         <>
-          <Text style={styles.message}>{entry.message || "No message"}</Text>
-          <Text style={styles.text}>
-            {entry.satisfied === null
-              ? "Not reflected on"
-              : entry.satisfied
-                ? "✅ Satisfied"
-                : "❌ Not satisfied"}
+          <Text style={[styles.message, !entry.message && styles.noMessage]}>
+            {entry.message || "No message"}
           </Text>
+          {entry.satisfied === null ? (
+            <Text style={styles.muted}>Not reflected on</Text>
+          ) : (
+            <Text
+              style={[
+                styles.status,
+                entry.satisfied ? styles.statusSatisfied : styles.statusUnsatisfied,
+              ]}
+            >
+              {entry.satisfied ? "Satisfied" : "Not satisfied"}
+            </Text>
+          )}
           {entry.reflection ? <Text style={styles.reflection}>{entry.reflection}</Text> : null}
         </>
       )}
@@ -69,7 +76,18 @@ const useStyles = createThemedStyles((t) => ({
     paddingTop: t.spacing.xxl,
   },
   message: { fontSize: 22, fontWeight: "600", textAlign: "center", color: t.colors.text },
-  text: { fontSize: 18, color: t.colors.text },
+  noMessage: { opacity: 0.4, fontStyle: "italic" },
+  status: {
+    fontSize: t.fontSize.body,
+    fontWeight: "600",
+    paddingVertical: t.spacing.xs,
+    paddingHorizontal: t.spacing.md,
+    borderWidth: 2,
+    borderRadius: t.radius.full,
+    overflow: "hidden",
+  },
+  statusSatisfied: { color: t.colors.primary, borderColor: t.colors.primary },
+  statusUnsatisfied: { color: t.colors.danger, borderColor: t.colors.danger },
   reflection: { fontSize: t.fontSize.body, color: t.colors.textSecondary, textAlign: "center" },
   muted: { fontSize: t.fontSize.body, color: t.colors.textMuted },
   error: { fontSize: t.fontSize.body, color: t.colors.danger, textAlign: "center" },

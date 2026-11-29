@@ -27,12 +27,21 @@ export async function getEntry(day: string): Promise<Entry | null> {
   return data as Entry | null;
 }
 
-export async function listEntries(throughDay: string): Promise<Entry[]> {
-  const { data, error } = await supabase
-    .from("entries")
-    .select(COLUMNS)
-    .lte("day", throughDay)
-    .order("day", { ascending: false });
+type ListEntriesOptions = {
+  throughDay: string;
+  beforeDay?: string;
+  limit: number;
+};
+
+export async function listEntries({
+  throughDay,
+  beforeDay,
+  limit,
+}: ListEntriesOptions): Promise<Entry[]> {
+  const query = supabase.from("entries").select(COLUMNS);
+  const { data, error } = await (beforeDay ? query.lt("day", beforeDay) : query.lte("day", throughDay))
+    .order("day", { ascending: false })
+    .limit(limit);
   if (error) throw error;
   return data as Entry[];
 }
