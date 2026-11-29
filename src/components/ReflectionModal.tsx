@@ -1,3 +1,4 @@
+import { MAX_TEXT_LENGTH } from "@/lib/entries";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -20,7 +21,7 @@ export type Reflection = {
 type ReflectionModalProps = {
   visible: boolean;
   initial: Reflection | null;
-  onSave: (reflection: Reflection) => void;
+  onSave: (reflection: Reflection) => Promise<void> | void;
   onClose: () => void;
 };
 
@@ -28,14 +29,34 @@ export function ReflectionModal({ visible, initial, onSave, onClose }: Reflectio
   const [satisfied, setSatisfied] = useState<boolean | null>(null);
   const [reflectionMessage, setReflectionMessage] = useState("");
   const [messageForTomorrow, setMessageForTomorrow] = useState("");
+  
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   function loadDrafts() {
     setSatisfied(initial?.satisfied ?? null);
     setReflectionMessage(initial?.reflectionMessage ?? "");
     setMessageForTomorrow(initial?.messageForTomorrow ?? "");
+    setSaveError(null);
   }
 
-  const canSave = satisfied !== null && messageForTomorrow !== "";
+  const canSave = satisfied !== null && messageForTomorrow.trim() !== "" && !saving;
+
+  async function handleSave() {
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await onSave({
+        satisfied: satisfied!,
+        reflectionMessage: reflectionMessage.trim(),
+        messageForTomorrow: messageForTomorrow.trim(),
+      });
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "Couldn't save. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <Modal
@@ -51,17 +72,20 @@ export function ReflectionModal({ visible, initial, onSave, onClose }: Reflectio
             <Pressable onPress={onClose} hitSlop={8}>
               <Text style={styles.secondaryAction}>Cancel</Text>
             </Pressable>
-            <Text style={styles.title}>Reflect on today</Text>
+            <Text style={styles.title}>Reflection</Text>
             <Pressable
-              onPress={() => onSave({ satisfied: satisfied!, reflectionMessage: reflectionMessage.trim(), messageForTomorrow: messageForTomorrow.trim() })}
+              onPress={handleSave}
               disabled={!canSave}
               hitSlop={8}
             >
-              <Text style={[styles.action, !canSave && styles.disabled]}>Save</Text>
+              <Text style={[styles.action, !canSave && styles.disabled]}>
+                {saving ? "Saving…" : "Save"}
+              </Text>
             </Pressable>
           </View>
 
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+            {saveError && <Text style={styles.error}>{saveError}</Text>}
             <Text style={styles.sectionTitle}>Are you satisfied?</Text>
             <View style={styles.choices}>
               <ChoiceButton
@@ -76,13 +100,14 @@ export function ReflectionModal({ visible, initial, onSave, onClose }: Reflectio
               />
             </View>
 
-            <Text style={styles.sectionTitle}>Reflection on today (optional)</Text>
+            <Text style={styles.sectionTitle}>Reflection message for today (optional)</Text>
             <TextInput
               style={styles.input}
               value={reflectionMessage}
               onChangeText={setReflectionMessage}
               placeholder="Reflection on today..."
               multiline
+              maxLength={MAX_TEXT_LENGTH}
               accessibilityLabel="Reflection on today"
             />
 
@@ -93,6 +118,7 @@ export function ReflectionModal({ visible, initial, onSave, onClose }: Reflectio
               onChangeText={setMessageForTomorrow}
               placeholder="Write tomorrow's message..."
               multiline
+              maxLength={MAX_TEXT_LENGTH}
               accessibilityLabel="Tomorrow's message"
             />
           </ScrollView>
@@ -136,6 +162,7 @@ const styles = StyleSheet.create({
   action: { fontSize: 16, fontWeight: "600", color: "#2f6fde" },
   secondaryAction: { fontSize: 16, color: "#888" },
   disabled: { opacity: 0.4 },
+  error: { fontSize: 14, color: "#c0392b" },
   content: { gap: 12, padding: 24 },
   sectionTitle: { fontSize: 14, color: "#888", textTransform: "uppercase" },
   choices: { flexDirection: "row", gap: 12, marginBottom: 20 },
