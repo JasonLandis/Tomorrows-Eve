@@ -38,7 +38,7 @@ function TodayScreen({ day, currentHour }: TodayScreenProps) {
   const [isReflecting, setIsReflecting] = useState(false);
 
   const userId = useUserId();
-  
+
   const tomorrow = addDays(day, 1);
   const [today, setToday] = useState<Entry | null>(null);
   const [next, setNext] = useState<Entry | null>(null);
@@ -167,9 +167,6 @@ const useStyles = createThemedStyles((t) => ({
     paddingVertical: t.spacing.md,
     backgroundColor: t.colors.background,
   },
-  reflection: { gap: t.spacing.sm, alignItems: "center" },
-  reflectionAnswer: { fontSize: t.fontSize.body, fontWeight: "600", color: t.colors.text },
-  reflectionMessage: { fontSize: t.fontSize.body, color: t.colors.textSecondary },
   reflectButton: {
     ...t.readableWidth,
     paddingVertical: 14,
@@ -201,7 +198,7 @@ function ReflectionModal({ visible, initial, onSave, onClose }: ReflectionModalP
   const [satisfied, setSatisfied] = useState<boolean | null>(null);
   const [reflectionMessage, setReflectionMessage] = useState("");
   const [messageForTomorrow, setMessageForTomorrow] = useState("");
-  
+
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -215,7 +212,11 @@ function ReflectionModal({ visible, initial, onSave, onClose }: ReflectionModalP
     setSaveError(null);
   }
 
-  const canSave = satisfied !== null && reflectionMessage.trim() !== "" && messageForTomorrow.trim() !== "" && !saving;
+  const canSave =
+    satisfied !== null &&
+    reflectionMessage.trim() !== "" &&
+    messageForTomorrow.trim() !== "" &&
+    !saving;
 
   async function handleSave() {
     setSaving(true);
@@ -248,11 +249,7 @@ function ReflectionModal({ visible, initial, onSave, onClose }: ReflectionModalP
               <Text style={styles.secondaryAction}>Cancel</Text>
             </Pressable>
             <Text style={styles.title}>Reflection</Text>
-            <Pressable
-              onPress={handleSave}
-              disabled={!canSave}
-              hitSlop={8}
-            >
+            <Pressable onPress={handleSave} disabled={!canSave} hitSlop={8}>
               <Text style={[styles.action, !canSave && styles.disabled]}>
                 {saving ? "Saving…" : "Save"}
               </Text>
@@ -343,7 +340,11 @@ const useReflectionModalStyles = createThemedStyles((t) => ({
   disabled: { opacity: 0.4 },
   error: { fontSize: t.fontSize.subhead, color: t.colors.danger },
   content: { ...t.readableWidth, gap: t.spacing.md, padding: t.spacing.xl },
-  sectionTitle: { fontSize: t.fontSize.subhead, color: t.colors.textMuted, textTransform: "uppercase" },
+  sectionTitle: {
+    fontSize: t.fontSize.subhead,
+    color: t.colors.textMuted,
+    textTransform: "uppercase",
+  },
   choices: { flexDirection: "row", gap: t.spacing.md, marginBottom: 20 },
   choice: {
     flex: 1,
@@ -365,6 +366,6 @@ const useReflectionModalStyles = createThemedStyles((t) => ({
     fontSize: t.fontSize.body,
     color: t.colors.text,
     textAlignVertical: "top",
-    marginBottom: 20
+    marginBottom: 20,
   },
 }));

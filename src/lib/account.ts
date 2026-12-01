@@ -91,7 +91,8 @@ async function connectWithNativeApple(mode: AccountMode) {
 }
 
 async function connectInBrowser(provider: AccountProvider, mode: AccountMode) {
-  const redirectTo = process.env.EXPO_OS === "web" ? Linking.createURL("settings") : NATIVE_REDIRECT_URL;
+  const redirectTo =
+    process.env.EXPO_OS === "web" ? Linking.createURL("settings") : NATIVE_REDIRECT_URL;
   const options = { redirectTo, skipBrowserRedirect: true };
   const { data, error } =
     mode === "link"

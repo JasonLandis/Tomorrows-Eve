@@ -143,7 +143,11 @@ function EntryRow({ item }: { item: Entry }) {
           item.satisfied === null && !!item.message && styles.rowNotReflected,
         ])}
         accessibilityLabel={`${formatLongDate(item.day)}. ${item.message || "No message"}. ${
-          item.satisfied === null ? "Not reflected on" : item.satisfied ? "Satisfied" : "Not satisfied"
+          item.satisfied === null
+            ? "Not reflected on"
+            : item.satisfied
+              ? "Satisfied"
+              : "Not satisfied"
         }`}
       >
         <Text style={styles.day}>{formatLongDate(item.day)}</Text>

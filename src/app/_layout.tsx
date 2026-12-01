@@ -40,7 +40,10 @@ function ThemedTabs() {
 
         <NativeTabs.Trigger name="settings">
           <NativeTabs.Trigger.Label>Settings</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf={{ default: "gearshape", selected: "gearshape.fill" }} md="settings" />
+          <NativeTabs.Trigger.Icon
+            sf={{ default: "gearshape", selected: "gearshape.fill" }}
+            md="settings"
+          />
         </NativeTabs.Trigger>
       </NativeTabs>
     </ThemeProvider>

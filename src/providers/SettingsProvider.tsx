@@ -121,7 +121,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     parseAppearance
   );
   const [reflectionStartHour, storeReflectionStartHour, resetReflectionStartHour] =
-    usePersistedState("settings.reflectionStartHour", DEFAULT_SYNCED.reflectionStartHour, parseHour);
+    usePersistedState(
+      "settings.reflectionStartHour",
+      DEFAULT_SYNCED.reflectionStartHour,
+      parseHour
+    );
   const [reflectionEndHour, storeReflectionEndHour, resetReflectionEndHour] = usePersistedState(
     "settings.reflectionEndHour",
     DEFAULT_SYNCED.reflectionEndHour,
@@ -188,7 +192,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   function update(changes: Partial<SyncedSettings>) {
     if (changes.appearance !== undefined) storeAppearance(changes.appearance);
-    if (changes.reflectionStartHour !== undefined) storeReflectionStartHour(changes.reflectionStartHour);
+    if (changes.reflectionStartHour !== undefined)
+      storeReflectionStartHour(changes.reflectionStartHour);
     if (changes.reflectionEndHour !== undefined) storeReflectionEndHour(changes.reflectionEndHour);
     editCount.current++;
     if (userId) pushSettings(userId, { ...synced, ...changes });

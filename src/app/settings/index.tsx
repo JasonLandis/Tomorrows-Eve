@@ -11,10 +11,22 @@ import { confirmAction } from "@/lib/confirm";
 import { formatHour } from "@/lib/dates";
 import { REMINDERS_SUPPORTED, requestReminderPermission } from "@/lib/reminders";
 import { useUser } from "@/providers/AuthProvider";
-import { MAX_REFLECTION_END_HOUR, useSettings, type AppearanceSetting } from "@/providers/SettingsProvider";
+import {
+  MAX_REFLECTION_END_HOUR,
+  useSettings,
+  type AppearanceSetting,
+} from "@/providers/SettingsProvider";
 import * as AppleAuthentication from "expo-apple-authentication";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Linking, Pressable, ScrollView, Switch, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Linking,
+  Pressable,
+  ScrollView,
+  Switch,
+  Text,
+  View,
+} from "react-native";
 
 // Sign in with Apple is offered only on iOS, via the native sheet. Android and web would need
 // Apple's web sign-in (a Services ID and a client secret that expires every 6 months), which
