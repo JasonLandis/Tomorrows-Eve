@@ -1,7 +1,8 @@
-import { AuthProvider } from "@/lib/auth";
-import { useReminders } from "@/lib/reminders";
-import { SettingsProvider } from "@/lib/settings";
-import { navigationThemes, useAppTheme } from "@/theme";
+import { AuthProvider } from "@/providers/AuthProvider";
+import { useReminders } from "@/hooks/useReminders";
+import { SettingsProvider } from "@/providers/SettingsProvider";
+import { useAppTheme } from "@/hooks/useAppTheme";
+import { navigationThemes } from "@/lib/theme";
 import { ThemeProvider } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import { StatusBar } from "expo-status-bar";

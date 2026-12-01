@@ -1,7 +1,20 @@
-import { useEffect, useState } from "react";
-import { AppState } from "react-native";
-
 // Hours are 0–23 everywhere: 0 is midnight, 12 is noon.
+// Days are "YYYY-MM-DD" strings in the device's local time zone, like "2026-11-28".
+
+const MS_PER_DAY = 86_400_000;
+
+// new Date(2026, 10, 28, 15, 30) → "2026-11-28"
+export function toDay(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+// "2026-11-28" → local midnight at the start of that day
+export function parseDay(day: string): Date {
+  const [year, month, date] = day.split("-").map(Number);
+  return new Date(year, month - 1, date);
+}
 
 export function formatHour(hour: number): string {
   if (hour === 0) return "Midnight";
@@ -16,38 +29,30 @@ export function isHourInWindow(hour: number, start: number, end: number): boolea
   return hour >= start || hour < end;
 }
 
-// Gets the user's app day based on their setting's reset hour, like "2026-11-28"
-export function getAppDay(now: Date, dayEndHour: number): string {
-  const date = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  if (now.getHours() < dayEndHour) {
-    date.setDate(date.getDate() - 1);
-  }
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
+// The user's app day, which ends at their reflectionEndHour setting instead of midnight
+export function getAppDay(now: Date, reflectionEndHour: number): string {
+  const today = toDay(now);
+  return now.getHours() < reflectionEndHour ? addDays(today, -1) : today;
 }
 
 // addDays("2026-11-28", 1) → "2026-11-29"
 export function addDays(day: string, amount: number): string {
-  const [year, month, date] = day.split("-").map(Number);
-  const d = new Date(year, month - 1, date + amount);
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${d.getFullYear()}-${m}-${dd}`;
+  const date = parseDay(day);
+  date.setDate(date.getDate() + amount);
+  return toDay(date);
 }
 
 // daysBetween("2026-11-25", "2026-11-28") → 3
 export function daysBetween(from: string, to: string): number {
-  const [y1, m1, d1] = from.split("-").map(Number);
-  const [y2, m2, d2] = to.split("-").map(Number);
-  return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86_400_000);
+  // Rounding absorbs the 23- or 25-hour days around daylight saving changes.
+  return Math.round((parseDay(to).getTime() - parseDay(from).getTime()) / MS_PER_DAY);
 }
 
 // "2026-11-28" → "November 28th, 2026"
 export function formatLongDate(day: string): string {
-  const [year, month, date] = day.split("-").map(Number);
-  const monthName = new Date(year, month - 1, date).toLocaleDateString("en-US", { month: "long" });
-  return `${monthName} ${date}${ordinalSuffix(date)}, ${year}`;
+  const date = parseDay(day);
+  const monthName = date.toLocaleDateString("en-US", { month: "long" });
+  return `${monthName} ${date.getDate()}${ordinalSuffix(date.getDate())}, ${date.getFullYear()}`;
 }
 
 function ordinalSuffix(n: number): string {
@@ -62,23 +67,4 @@ function ordinalSuffix(n: number): string {
     default:
       return "th";
   }
-}
-
-// The current time, refreshes every 60 seconds and when the app re-enters the foreground
-export function useNow(): Date {
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const update = () => setNow(new Date());
-    const interval = setInterval(update, 60_000);
-    const subscription = AppState.addEventListener("change", (state) => {
-      if (state === "active") update();
-    });
-    return () => {
-      clearInterval(interval);
-      subscription.remove();
-    };
-  }, []);
-
-  return now;
 }

@@ -1,9 +1,43 @@
-import type { SignInWithIdTokenCredentials } from "@supabase/supabase-js";
+import {
+  isAuthRetryableFetchError,
+  type SignInWithIdTokenCredentials,
+} from "@supabase/supabase-js";
 import * as AppleAuthentication from "expo-apple-authentication";
 import * as Crypto from "expo-crypto";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 import { supabase } from "./supabase";
+
+// Must match `scheme` in app.json and be allowed by `tomorrowseve://**` in Supabase's Redirect URLs.
+// Not Linking.createURL: in development builds that inserts the dev server's address,
+// producing a URL Supabase can't parse, so it falls back to the Site URL.
+const NATIVE_REDIRECT_URL = "tomorrowseve://settings";
+
+let signingIn: Promise<void> | null = null;
+
+export function ensureSession(): Promise<void> {
+  signingIn ??= (async () => {
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      if (data.session) return;
+      if (error && isAuthRetryableFetchError(error)) {
+        console.warn("Couldn't restore session:", error.message);
+        return;
+      }
+      const signIn = await supabase.auth.signInAnonymously();
+      if (signIn.error) console.warn("Anonymous sign-in failed:", signIn.error.message);
+    } finally {
+      signingIn = null;
+    }
+  })();
+  return signingIn;
+}
+
+export async function signOut(): Promise<void> {
+  const { error } = await supabase.auth.signOut({ scope: "local" });
+  if (error) throw error;
+  await ensureSession();
+}
 
 export type AccountProvider = "apple" | "google";
 
@@ -57,7 +91,7 @@ async function connectWithNativeApple(mode: AccountMode) {
 }
 
 async function connectInBrowser(provider: AccountProvider, mode: AccountMode) {
-  const redirectTo = Linking.createURL("settings");
+  const redirectTo = process.env.EXPO_OS === "web" ? Linking.createURL("settings") : NATIVE_REDIRECT_URL;
   const options = { redirectTo, skipBrowserRedirect: true };
   const { data, error } =
     mode === "link"

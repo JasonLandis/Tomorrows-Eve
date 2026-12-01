@@ -1,8 +1,9 @@
-import { useUserId } from "@/lib/auth";
+import { useUserId } from "@/providers/AuthProvider";
 import { listEntries, type Entry } from "@/lib/entries";
-import { useSettings } from "@/lib/settings";
-import { addDays, daysBetween, formatLongDate, getAppDay, useNow } from "@/lib/time";
-import { createThemedStyles, useAppTheme } from "@/theme";
+import { useSettings } from "@/providers/SettingsProvider";
+import { addDays, daysBetween, formatLongDate, getAppDay } from "@/lib/dates";
+import { useNow } from "@/hooks/useNow";
+import { createThemedStyles, useAppTheme } from "@/hooks/useAppTheme";
 import { Link, useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
@@ -12,8 +13,8 @@ const PAGE_SIZE = 14;
 export default function History() {
   const userId = useUserId();
 
-  const { dayEndHour } = useSettings();
-  const yesterday = addDays(getAppDay(useNow(), dayEndHour), -1);
+  const { reflectionEndHour } = useSettings();
+  const yesterday = addDays(getAppDay(useNow(), reflectionEndHour), -1);
 
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -163,7 +164,7 @@ const useStyles = createThemedStyles((t) => ({
     backgroundColor: t.colors.background,
   },
   screen: { flex: 1, backgroundColor: t.colors.background },
-  list: { padding: t.spacing.lg, gap: t.spacing.md },
+  list: { ...t.readableWidth, padding: t.spacing.lg, gap: t.spacing.md },
   row: {
     padding: t.spacing.lg,
     borderRadius: t.radius.md,

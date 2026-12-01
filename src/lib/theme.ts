@@ -1,6 +1,4 @@
-import { useSettings } from "@/lib/settings";
 import { DarkTheme, DefaultTheme } from "expo-router";
-import { StyleSheet, useColorScheme } from "react-native";
 
 export type ThemeColors = {
   background: string; // Screen background
@@ -16,16 +14,16 @@ export type ThemeColors = {
 };
 
 const lightColors: ThemeColors = {
-  background: "#e8e8ed",
-  surface: "#ffffff",
-  card: "#e8e8ed",
+  background: "#c6c6cc",
+  surface: "#b8b8bf",
+  card: "#c6c6cc",
   text: "#111111",
-  textSecondary: "#555555",
-  textMuted: "#78787d",
-  border: "#c7c7cc",
+  textSecondary: "#3a3a3f",
+  textMuted: "#4a4a50",
+  border: "#8e8e96",
   primary: "#2e7d32",
   onPrimary: "#ffffff",
-  danger: "#c0392b",
+  danger: "#9c1f18",
 };
 
 const darkColors: ThemeColors = {
@@ -65,39 +63,27 @@ export const fontSize = {
   largeTitle: 24,
 } as const;
 
+// Spread into a screen's content container so it becomes a centered column on wide
+// screens (desktop web, iPad). Phones are narrower than maxWidth, so it has no effect there.
+export const readableWidth = {
+  width: "100%",
+  maxWidth: 640,
+  alignSelf: "center",
+} as const;
+
 export type Theme = {
   dark: boolean;
   colors: ThemeColors;
   spacing: typeof spacing;
   radius: typeof radius;
   fontSize: typeof fontSize;
+  readableWidth: typeof readableWidth;
 };
 
-const themes: Record<"light" | "dark", Theme> = {
-  light: { dark: false, colors: lightColors, spacing, radius, fontSize },
-  dark: { dark: true, colors: darkColors, spacing, radius, fontSize },
+export const themes: Record<"light" | "dark", Theme> = {
+  light: { dark: false, colors: lightColors, spacing, radius, fontSize, readableWidth },
+  dark: { dark: true, colors: darkColors, spacing, radius, fontSize, readableWidth },
 };
-
-type StyleSheetInput = Parameters<typeof StyleSheet.create>[0];
-
-export function useAppTheme(): Theme {
-  const { appearance } = useSettings();
-  const systemScheme = useColorScheme();
-  const scheme = appearance === "system" ? systemScheme : appearance;
-  return scheme === "dark" ? themes.dark : themes.light;
-}
-
-export function createThemedStyles<S extends StyleSheetInput>(
-  factory: (theme: Theme) => S
-): () => Readonly<S> {
-  const sheets = {
-    light: StyleSheet.create(factory(themes.light)),
-    dark: StyleSheet.create(factory(themes.dark)),
-  };
-  return function useStyles() {
-    return useAppTheme().dark ? sheets.dark : sheets.light;
-  };
-}
 
 export const navigationThemes = {
   light: {
