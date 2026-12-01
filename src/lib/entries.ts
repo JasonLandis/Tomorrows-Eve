@@ -39,7 +39,9 @@ export async function listEntries({
   limit,
 }: ListEntriesOptions): Promise<Entry[]> {
   const query = supabase.from("entries").select(COLUMNS);
-  const { data, error } = await (beforeDay ? query.lt("day", beforeDay) : query.lte("day", throughDay))
+  const { data, error } = await (
+    beforeDay ? query.lt("day", beforeDay) : query.lte("day", throughDay)
+  )
     .order("day", { ascending: false })
     .limit(limit);
   if (error) throw error;
@@ -70,10 +72,12 @@ export async function saveReflection(
       },
       { onConflict: "user_id,day" }
     ),
-    supabase.from("entries").upsert(
-      { user_id: userId, day: tomorrow, message: r.messageForTomorrow, updated_at },
-      { onConflict: "user_id,day" }
-    ),
+    supabase
+      .from("entries")
+      .upsert(
+        { user_id: userId, day: tomorrow, message: r.messageForTomorrow, updated_at },
+        { onConflict: "user_id,day" }
+      ),
   ]);
   if (today.error) throw today.error;
   if (next.error) throw next.error;

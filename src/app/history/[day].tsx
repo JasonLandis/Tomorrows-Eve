@@ -1,9 +1,9 @@
-import { useUserId } from "@/lib/auth";
+import { useUserId } from "@/providers/AuthProvider";
 import { getEntry, type Entry } from "@/lib/entries";
-import { formatLongDate } from "@/lib/time";
+import { formatLongDate } from "@/lib/dates";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { createThemedStyles, useAppTheme } from "@/theme";
+import { createThemedStyles, useAppTheme } from "@/hooks/useAppTheme";
 import { ActivityIndicator, ScrollView, Text } from "react-native";
 
 export default function EntryDetail() {
@@ -70,6 +70,7 @@ export default function EntryDetail() {
 const useStyles = createThemedStyles((t) => ({
   screen: { flex: 1, backgroundColor: t.colors.background },
   content: {
+    ...t.readableWidth,
     alignItems: "center",
     gap: t.spacing.lg,
     paddingHorizontal: t.spacing.xl,

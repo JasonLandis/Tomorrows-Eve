@@ -1,12 +1,7 @@
 import * as Notifications from "expo-notifications";
 import { AndroidImportance, IosAuthorizationStatus } from "expo-notifications";
-import { router } from "expo-router";
-import { useEffect } from "react";
-import { AppState } from "react-native";
-import { useUserId } from "./auth";
+import { addDays, formatHour, getAppDay, parseDay } from "./dates";
 import { getEntry } from "./entries";
-import { useSettings } from "./settings";
-import { addDays, formatHour, getAppDay } from "./time";
 
 export const REMINDERS_SUPPORTED = process.env.EXPO_OS !== "web";
 
@@ -33,9 +28,7 @@ async function ensureChannel() {
 }
 
 function isGranted(status: Notifications.NotificationPermissionsStatus): boolean {
-  return (
-    status.granted || status.ios?.status === IosAuthorizationStatus.PROVISIONAL
-  );
+  return status.granted || status.ios?.status === IosAuthorizationStatus.PROVISIONAL;
 }
 
 export async function requestReminderPermission(): Promise<boolean> {
@@ -47,14 +40,15 @@ export async function requestReminderPermission(): Promise<boolean> {
   return isGranted(await Notifications.requestPermissionsAsync());
 }
 
-function reminderTime(day: string, dayEndHour: number): Date {
-  const [year, month, date] = addDays(day, 1).split("-").map(Number);
-  return new Date(year, month - 1, date, dayEndHour - 1);
+function reminderTime(day: string, reflectionEndHour: number): Date {
+  const date = parseDay(addDays(day, 1));
+  date.setHours(reflectionEndHour - 1);
+  return date;
 }
 
-type ReminderOptions = {
+export type ReminderOptions = {
   enabled: boolean;
-  dayEndHour: number;
+  reflectionEndHour: number;
   userId: string | null;
 };
 
@@ -67,14 +61,14 @@ export function syncReminders(options: ReminderOptions): Promise<void> {
   return queue;
 }
 
-async function scheduleReminders({ enabled, dayEndHour, userId }: ReminderOptions) {
+async function scheduleReminders({ enabled, reflectionEndHour, userId }: ReminderOptions) {
   if (!REMINDERS_SUPPORTED) return;
   await Notifications.cancelAllScheduledNotificationsAsync();
   if (!enabled || !isGranted(await Notifications.getPermissionsAsync())) return;
   await ensureChannel();
 
   const now = new Date();
-  const today = getAppDay(now, dayEndHour);
+  const today = getAppDay(now, reflectionEndHour);
 
   const reflectedToday = userId
     ? await getEntry(today).then(
@@ -85,12 +79,12 @@ async function scheduleReminders({ enabled, dayEndHour, userId }: ReminderOption
 
   for (let i = 0; i < DAYS_AHEAD; i++) {
     if (i === 0 && reflectedToday) continue;
-    const date = reminderTime(addDays(today, i), dayEndHour);
+    const date = reminderTime(addDays(today, i), reflectionEndHour);
     if (date <= now) continue;
     await Notifications.scheduleNotificationAsync({
       content: {
         title: "1 hour left to reflect",
-        body: `Your reflection period ends at ${formatHour(dayEndHour)}. Take a minute to look back on today.`,
+        body: `Your reflection period ends at ${formatHour(reflectionEndHour)}. Take a minute to look back on today.`,
         data: { url: "/" },
       },
       trigger: {
@@ -100,33 +94,4 @@ async function scheduleReminders({ enabled, dayEndHour, userId }: ReminderOption
       },
     });
   }
-}
-
-export function useReminders() {
-  const { reminderEnabled, dayEndHour } = useSettings();
-  const userId = useUserId();
-
-  useEffect(() => {
-    const options = { enabled: reminderEnabled, dayEndHour, userId };
-    syncReminders(options);
-    const subscription = AppState.addEventListener("change", (state) => {
-      if (state === "active") syncReminders(options);
-    });
-    return () => subscription.remove();
-  }, [reminderEnabled, dayEndHour, userId]);
-
-  useEffect(() => {
-    if (!REMINDERS_SUPPORTED) return;
-
-    function open(response: Notifications.NotificationResponse | null) {
-      if (response?.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
-      const url = response.notification.request.content.data?.url;
-      if (typeof url === "string") router.navigate(url as "/");
-    }
-
-    open(Notifications.getLastNotificationResponse());
-    Notifications.clearLastNotificationResponse();
-    const subscription = Notifications.addNotificationResponseReceivedListener(open);
-    return () => subscription.remove();
-  }, []);
 }
