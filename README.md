@@ -8,13 +8,13 @@ Each night, during a reflection window you choose, Tomorrow's Eve asks you three
 2. **How did your day go?** A short reflection.
 3. **What do you want to do tomorrow?** A note to your future self.
 
-The next day, that note is waiting for you, written the night before.
+The next day, that note is waiting for you.
 
 The point isn't to check off everything in your note. It's to end each day feeling good about how you spent it. The note is a guide, not a to-do list.
 
 ### Core ideas
 - **Strict by design.** Past entries and today's note can't be edited.
-- **Anonymous by default.** No account needed, but your entries are tied to this device. Create an account anytime to keep them.
+- **Anonymous by default.** No account needed, but your entries are tied to the device. Create an account anytime to sync data across multiple devices.
 - **No streaks.** Missing a day is fine.
 - **Gaps are expected.** History shows every kind of day: full entries, partial ones, and blank ones.
 - **Minimal on purpose.** No unnecessary features or settings.

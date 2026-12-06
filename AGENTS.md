@@ -35,7 +35,6 @@ Run lint and typecheck before declaring any task done.
 - `src/lib/` — plain TypeScript, no React: Supabase queries, auth actions, date helpers (`dates.ts`), notification scheduling, theme tokens (`theme.ts`: colors, spacing, font sizes, navigation themes).
 - `src/providers/` — React context providers and their hooks (`AuthProvider.tsx`, `SettingsProvider.tsx`).
 - `src/hooks/` — other React hooks (`useNow`, `useReminders`, `useAppTheme`). Style components with `createThemedStyles` from `@/hooks/useAppTheme`. Spread `...t.readableWidth` into each screen's content container so it stays a centered column on desktop web and iPad.
-- `src/components/` — UI used by more than one screen (create it when needed). Single-use components stay in their screen's file with their own `createThemedStyles` hook (e.g. `useAccountStyles` in `src/app/settings/index.tsx`).
 
 ## Building with EAS
 
@@ -49,7 +48,7 @@ Backend is Supabase (`@supabase/supabase-js`). Docs: https://supabase.com/docs/r
 - The single client lives in `src/lib/supabase.ts`. Don't create others. The session is persisted via `expo-sqlite/localStorage`; keep it that way.
 - All queries go in `src/lib/` (e.g. `entries.ts`), not in screens or components. Check `error` and throw it.
 - Auth: every user starts as an anonymous Supabase user (`ensureSession()` in `src/lib/account.ts`). Get the current user with `useUser()` / `useUserId()` from `src/providers/AuthProvider.tsx`; `user.is_anonymous` says whether they have an account.
-- Accounts (`src/lib/account.ts`, which also has `signOut`): Sign in with Apple (iOS only — Android and web would need Apple's web sign-in: a Services ID and a client secret that expires every 6 months, not set up) and Google (all platforms). "Create account" links the provider to the current anonymous user with `linkIdentity` (same user id, entries kept); "Sign in" switches to an existing account. Apple uses the native sheet + `signInWithIdToken`/`linkIdentity` with a nonce; Google uses the browser OAuth flow (`expo-web-browser`, PKCE, `exchangeCodeForSession`). There is intentionally no email/password auth, to avoid paying for transactional email.
+- Accounts (`src/lib/account.ts`, which also has `signOut`): Sign in with Apple (iOS only — Android and web would need Apple's web sign-in: a Services ID and a client secret that expires every 6 months, not set up) and Google (all platforms). "Create account" links the provider to the current anonymous user with `linkIdentity` (same user id, entries kept); "Sign in" switches to an existing account. Apple uses the native sheet + `signInWithIdToken`/`linkIdentity` with a nonce; Google uses the browser OAuth flow (`expo-web-browser`, PKCE, `exchangeCodeForSession`).
 - Env vars: `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local` (gitignored). EAS builds need them set as EAS environment variables too. Never put the service-role/secret key in an `EXPO_PUBLIC_` variable; those ship in the app bundle.
 - There are no migrations. The schema below is the source of truth for agents and is edited by hand in the Supabase dashboard. Don't change the schema or policies without asking, and whenever a table or its policies change, update this section to match.
 
