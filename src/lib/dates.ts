@@ -4,13 +4,13 @@
 const MS_PER_DAY = 86_400_000;
 
 // new Date(2026, 10, 28, 15, 30) → "2026-11-28"
-export function toDay(date: Date): string {
+export function toDayString(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-// "2026-11-28" → local midnight at the start of that day
+// "2026-11-28" → Converts a date string to a local Date object with a time set to midnight (the start of the day)
 export function parseDay(day: string): Date {
   const [year, month, date] = day.split("-").map(Number);
   return new Date(year, month - 1, date);
@@ -31,7 +31,7 @@ export function isHourInWindow(hour: number, start: number, end: number): boolea
 
 // The user's app day, which ends at their reflectionEndHour setting instead of midnight
 export function getAppDay(now: Date, reflectionEndHour: number): string {
-  const today = toDay(now);
+  const today = toDayString(now);
   return now.getHours() < reflectionEndHour ? addDays(today, -1) : today;
 }
 
@@ -39,7 +39,7 @@ export function getAppDay(now: Date, reflectionEndHour: number): string {
 export function addDays(day: string, amount: number): string {
   const date = parseDay(day);
   date.setDate(date.getDate() + amount);
-  return toDay(date);
+  return toDayString(date);
 }
 
 // daysBetween("2026-11-25", "2026-11-28") → 3

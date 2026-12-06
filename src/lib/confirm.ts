@@ -1,5 +1,6 @@
 import { Alert } from "react-native";
 
+// Used for sign out and reset to default settings
 export function confirmAction(
   title: string,
   message: string,

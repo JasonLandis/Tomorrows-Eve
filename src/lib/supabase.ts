@@ -15,6 +15,9 @@ export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
   },
 });
 
+// Keep the session's token-refresh timer running only while the app is in the foreground:
+// timers aren't reliable in the background, so pause it there and resume it on return
+// (it then refreshes right away if the token expired or is about to).
 AppState.addEventListener("change", (state) => {
   if (state === "active") supabase.auth.startAutoRefresh();
   else supabase.auth.stopAutoRefresh();

@@ -11,18 +11,23 @@ export type Entry = {
 
 const COLUMNS = "day, message, satisfied, reflection";
 
+// RLS scopes every query below to the current user:
+// reads act as if they had AND user_id = auth.uid(); writes are rejected if user_id isn't auth.uid().
+
+// SELECT day, message, satisfied, reflection FROM entries WHERE day IN (@days)
 export async function getEntries(days: string[]): Promise<Entry[]> {
   const { data, error } = await supabase.from("entries").select(COLUMNS).in("day", days);
   if (error) throw error;
   return data as Entry[];
 }
 
+// SELECT day, message, satisfied, reflection FROM entries WHERE day = @day
 export async function getEntry(day: string): Promise<Entry | null> {
   const { data, error } = await supabase
     .from("entries")
     .select(COLUMNS)
     .eq("day", day)
-    .maybeSingle();
+    .maybeSingle(); // Only accepts one or none
   if (error) throw error;
   return data as Entry | null;
 }
