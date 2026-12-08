@@ -1,9 +1,9 @@
-import { useUserId } from "@/providers/AuthProvider";
-import { getEntry, type Entry } from "@/lib/entries";
+import { createThemedStyles, useAppTheme } from "@/hooks/useAppTheme";
 import { formatLongDate } from "@/lib/dates";
+import { getEntry, type Entry } from "@/lib/entries";
+import { useUserId } from "@/providers/AuthProvider";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { createThemedStyles, useAppTheme } from "@/hooks/useAppTheme";
 import { ActivityIndicator, ScrollView, Text } from "react-native";
 
 export default function EntryDetail() {
@@ -89,7 +89,7 @@ const useStyles = createThemedStyles((t) => ({
   },
   statusSatisfied: { color: t.colors.primary, borderColor: t.colors.primary },
   statusUnsatisfied: { color: t.colors.danger, borderColor: t.colors.danger },
-  reflection: { fontSize: t.fontSize.body, color: t.colors.textSecondary, textAlign: "center" },
+  reflection: { fontSize: t.fontSize.body, color: t.colors.textMuted, textAlign: "center" },
   muted: { fontSize: t.fontSize.body, color: t.colors.textMuted },
   error: { fontSize: t.fontSize.body, color: t.colors.danger, textAlign: "center" },
 }));

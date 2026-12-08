@@ -13,12 +13,13 @@ if (REMINDERS_SUPPORTED) {
     handleNotification: async () => ({
       shouldShowBanner: true,
       shouldShowList: true,
-      shouldPlaySound: true,
+      shouldPlaySound: false,
       shouldSetBadge: false,
     }),
   });
 }
 
+// This method is only for Android devices
 async function ensureChannel() {
   if (process.env.EXPO_OS !== "android") return;
   await Notifications.setNotificationChannelAsync(CHANNEL_ID, {

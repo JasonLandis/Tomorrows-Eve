@@ -1,24 +1,20 @@
 import { DarkTheme, DefaultTheme } from "expo-router";
 
 export type ThemeColors = {
-  background: string; // Screen background
-  surface: string; // Raised surfaces on top of the background: list rows, cards
-  card: string; // Navigation headers and tab bars
-  text: string; // Primary text
-  textSecondary: string; // Body text that should sit one step below primary
-  textMuted: string; // Labels, hints, dates, placeholders
-  border: string; // Hairlines, input outlines, unselected button outlines
-  primary: string; // Brand/accent color: buttons, links, selected states, tab tint
-  onPrimary: string; // Text/icons drawn on top of `primary`
-  danger: string; // Errors and destructive actions
+  background: string;
+  surface: string;
+  text: string;
+  textMuted: string;
+  border: string;
+  primary: string;
+  onPrimary: string;
+  danger: string;
 };
 
 const lightColors: ThemeColors = {
   background: "#c6c6cc",
   surface: "#b8b8bf",
-  card: "#c6c6cc",
   text: "#111111",
-  textSecondary: "#3a3a3f",
   textMuted: "#4a4a50",
   border: "#8e8e96",
   primary: "#2e7d32",
@@ -29,9 +25,7 @@ const lightColors: ThemeColors = {
 const darkColors: ThemeColors = {
   background: "#1c1c1e",
   surface: "#2c2c2e",
-  card: "#1c1c1e",
   text: "#f2f2f2",
-  textSecondary: "#b4b4b8",
   textMuted: "#8e8e93",
   border: "#48484a",
   primary: "#5cc06a",
@@ -92,7 +86,6 @@ export const navigationThemes = {
       ...DefaultTheme.colors,
       primary: lightColors.primary,
       background: lightColors.background,
-      card: lightColors.card,
       text: lightColors.text,
       border: lightColors.border,
     },
@@ -103,7 +96,6 @@ export const navigationThemes = {
       ...DarkTheme.colors,
       primary: darkColors.primary,
       background: darkColors.background,
-      card: darkColors.card,
       text: darkColors.text,
       border: darkColors.border,
     },

@@ -83,7 +83,7 @@ const useStyles = createThemedStyles((t) => ({
     alignItems: "center",
     gap: t.spacing.xs,
     height: 60,
-    backgroundColor: t.colors.card,
+    backgroundColor: t.colors.background,
     borderBottomWidth: 1,
     borderBottomColor: t.colors.border,
   },
@@ -100,6 +100,6 @@ const useStyles = createThemedStyles((t) => ({
   },
   tabFocused: { backgroundColor: t.colors.primary },
   tabPressed: { opacity: 0.6 },
-  tabText: { fontSize: t.fontSize.body, fontWeight: "600", color: t.colors.textSecondary },
+  tabText: { fontSize: t.fontSize.body, fontWeight: "600", color: t.colors.textMuted },
   tabTextFocused: { color: t.colors.onPrimary },
 }));

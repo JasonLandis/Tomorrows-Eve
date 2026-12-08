@@ -10,6 +10,10 @@ export type SyncedSettings = {
   reflectionEndHour: number;
 };
 
+// RLS scopes every query below to the current user:
+// reads act as if they had AND user_id = auth.uid(); writes are rejected if user_id isn't auth.uid().
+
+// SELECT appearance, reflection_start_hour, reflection_end_hour FROM settings
 export async function getSettings(): Promise<SyncedSettings | null> {
   const { data, error } = await supabase
     .from("settings")
@@ -24,6 +28,10 @@ export async function getSettings(): Promise<SyncedSettings | null> {
   };
 }
 
+// INSERT INTO settings (user_id, appearance, reflection_start_hour, reflection_end_hour, updated_at)
+// VALUES (@userId, @settings.appearance, @settings.reflectionStartHour, @settings.reflectionEndHour, @new Date().toISOString())
+// UPDATE settings SET appearance = @settings.appearance, reflection_start_hour = @settings.reflectionStartHour, 
+//  reflection_end_hour = @settings.reflectionEndHour, updated_at = @new Date().toISOString() WHERE user_id = @userId
 export async function saveSettings(userId: string, settings: SyncedSettings): Promise<void> {
   const { error } = await supabase.from("settings").upsert(
     {

@@ -214,7 +214,7 @@ function ReflectionModal({ visible, initial, onSave, onClose }: ReflectionModalP
 
   const canSave =
     satisfied !== null &&
-    reflectionMessage.trim() !== "" &&
+    reflectionMessage.trim() !== "" && // Reflection message should be optional
     messageForTomorrow.trim() !== "" &&
     !saving;
 

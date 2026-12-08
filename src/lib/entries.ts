@@ -33,19 +33,22 @@ export async function getEntry(day: string): Promise<Entry | null> {
 }
 
 type ListEntriesOptions = {
-  throughDay: string;
-  beforeDay?: string;
+  toDay: string;
+  inclusive: boolean;
   limit: number;
 };
 
+// SELECT day, message, satisfied, reflection FROM entries WHERE day <= @day ORDER BY day DESC LIMIT @limit
+
+// SELECT day, message, satisfied, reflection FROM entries WHERE day < @day ORDER BY day DESC LIMIT @limit
 export async function listEntries({
-  throughDay,
-  beforeDay,
+  toDay,
+  inclusive,
   limit,
 }: ListEntriesOptions): Promise<Entry[]> {
   const query = supabase.from("entries").select(COLUMNS);
   const { data, error } = await (
-    beforeDay ? query.lt("day", beforeDay) : query.lte("day", throughDay)
+    inclusive ? query.lte("day", toDay) : query.lt("day", toDay)
   )
     .order("day", { ascending: false })
     .limit(limit);
@@ -59,6 +62,13 @@ type ReflectionInput = {
   messageForTomorrow: string;
 };
 
+// INSERT INTO entries (user_id, day, satisfied, reflection, updated_at)
+// VALUES (@userId, @day, @satisfied, @reflection, @updated_at)
+// UPDATE entries SET satisfied = @satisfied, reflection = @reflection, updated_at = @updated_at WHERE user_id = @userId AND day = @day
+
+// INSERT INTO entries (user_id, day, message, updated_at)
+// VALUES (@userId, @tomorrow, @messageForTomorrow, @updated_at)
+// UPDATE entries SET message = @messageForTomorrow, updated_at = @updated_at WHERE user_id = @userId AND day = @day
 export async function saveReflection(
   userId: string,
   day: string,
