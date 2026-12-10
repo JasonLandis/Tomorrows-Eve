@@ -1,11 +1,14 @@
 import * as Notifications from "expo-notifications";
 import { AndroidImportance, IosAuthorizationStatus } from "expo-notifications";
-import { addDays, formatHour, getAppDay, parseDay } from "./dates";
+import { addDays, getAppDay, parseDay } from "./dates";
 import { getEntry } from "./entries";
 
 export const REMINDERS_SUPPORTED = process.env.EXPO_OS !== "web";
 
-const CHANNEL_ID = "reflection-reminders";
+const CHANNEL_ID = "reflection-reminders"; // The Android channel that each notification belongs to
+
+// Number of days that notifcations can be scheduled in advance. This number is large because it is primarily for 
+// users who have not opened the app in an extended period of time so that they will still receive notifications
 const DAYS_AHEAD = 14;
 
 if (REMINDERS_SUPPORTED) {
@@ -20,6 +23,8 @@ if (REMINDERS_SUPPORTED) {
 }
 
 // This method is only for Android devices
+// It ensures that a connection is made to the reflection-reminders channel with default importance
+// iOS does not have channels and therefore this step is not needed
 async function ensureChannel() {
   if (process.env.EXPO_OS !== "android") return;
   await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
@@ -28,6 +33,8 @@ async function ensureChannel() {
   });
 }
 
+// Verifies that the user has allowed notifcations, or if iOS users have not yet had a chance to allow notifications
+// and therefore notifcations can be sent quietly
 function isGranted(status: Notifications.NotificationPermissionsStatus): boolean {
   return status.granted || status.ios?.status === IosAuthorizationStatus.PROVISIONAL;
 }
@@ -55,6 +62,7 @@ export type ReminderOptions = {
 
 let queue: Promise<void> = Promise.resolve();
 
+// This function schedules reminders. It runs often while the app is open, primarily when the user opens the app.
 export function syncReminders(options: ReminderOptions): Promise<void> {
   queue = queue
     .then(() => scheduleReminders(options))
@@ -85,7 +93,7 @@ async function scheduleReminders({ enabled, reflectionEndHour, userId }: Reminde
     await Notifications.scheduleNotificationAsync({
       content: {
         title: "1 hour left to reflect",
-        body: `Your reflection period ends at ${formatHour(reflectionEndHour)}. Take a minute to look back on today.`,
+        body: 'Take some time to look back on today.',
         data: { url: "/" },
       },
       trigger: {

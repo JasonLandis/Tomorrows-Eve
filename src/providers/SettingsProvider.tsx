@@ -1,4 +1,3 @@
-import "expo-sqlite/localStorage/install";
 import {
   getSettings,
   saveSettings,
@@ -6,6 +5,7 @@ import {
   type SyncedSettings,
 } from "@/lib/settings";
 import { useUserId } from "@/providers/AuthProvider";
+import "expo-sqlite/localStorage/install";
 import {
   createContext,
   useCallback,
@@ -32,6 +32,7 @@ type Settings = {
   resetToDefaults: () => void;
 };
 
+// The latest reflection end hour a user can set is 6 AM
 export const MAX_REFLECTION_END_HOUR = 6;
 
 const DEFAULT_SYNCED: SyncedSettings = {

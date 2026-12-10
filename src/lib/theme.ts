@@ -57,10 +57,8 @@ export const fontSize = {
   largeTitle: 24,
 } as const;
 
-// Spread into a screen's content container so it becomes a centered column on wide
-// screens (desktop web, iPad). Phones are narrower than maxWidth, so it has no effect there.
+// Used for the web view so that the content of each page doesn't span the entire screen horizontally
 export const readableWidth = {
-  width: "100%",
   maxWidth: 640,
   alignSelf: "center",
 } as const;

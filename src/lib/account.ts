@@ -20,6 +20,8 @@ export function ensureSession(): Promise<void> {
     try {
       const { data, error } = await supabase.auth.getSession();
       if (data.session) return;
+
+      // If an error occured and it is retryable, return to prevent another anonymous account from being created
       if (error && isAuthRetryableFetchError(error)) {
         console.warn("Couldn't restore session:", error.message);
         return;
