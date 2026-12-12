@@ -59,6 +59,7 @@ export const fontSize = {
 
 // Used for the web view so that the content of each page doesn't span the entire screen horizontally
 export const readableWidth = {
+  width: "100%",
   maxWidth: 640,
   alignSelf: "center",
 } as const;

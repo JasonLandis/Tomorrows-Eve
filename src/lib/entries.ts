@@ -33,23 +33,18 @@ export async function getEntry(day: string): Promise<Entry | null> {
 }
 
 type ListEntriesOptions = {
-  toDay: string;
-  inclusive: boolean;
+  throughDay: string;
   limit: number;
 };
 
 // SELECT day, message, satisfied, reflection FROM entries WHERE day <= @day ORDER BY day DESC LIMIT @limit
-
-// SELECT day, message, satisfied, reflection FROM entries WHERE day < @day ORDER BY day DESC LIMIT @limit
 export async function listEntries({
-  toDay,
-  inclusive,
+  throughDay,
   limit,
 }: ListEntriesOptions): Promise<Entry[]> {
-  const query = supabase.from("entries").select(COLUMNS);
-  const { data, error } = await (
-    inclusive ? query.lte("day", toDay) : query.lt("day", toDay)
-  )
+  const { data, error } = await supabase.from("entries")
+    .select(COLUMNS)
+    .lte("day", throughDay)
     .order("day", { ascending: false })
     .limit(limit);
   if (error) throw error;

@@ -1,9 +1,9 @@
-import { useUserId } from "@/providers/AuthProvider";
-import { listEntries, type Entry } from "@/lib/entries";
-import { useSettings } from "@/providers/SettingsProvider";
-import { addDays, daysBetween, formatLongDate, getAppDay } from "@/lib/dates";
-import { useNow } from "@/hooks/useNow";
 import { createThemedStyles, useAppTheme } from "@/hooks/useAppTheme";
+import { useNow } from "@/hooks/useNow";
+import { addDays, daysBetween, formatLongDate, getAppDay } from "@/lib/dates";
+import { listEntries, type Entry } from "@/lib/entries";
+import { useUserId } from "@/providers/AuthProvider";
+import { useSettings } from "@/providers/SettingsProvider";
 import { Link, useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
@@ -54,8 +54,7 @@ export default function History() {
     setLoadMoreError(null);
     try {
       const data = await listEntries({
-        throughDay: yesterday,
-        beforeDay: entries[entries.length - 1].day,
+        throughDay: addDays(entries[entries.length - 1].day, -1),
         limit: PAGE_SIZE,
       });
       setEntries((prev) => {
