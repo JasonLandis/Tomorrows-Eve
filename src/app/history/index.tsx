@@ -2,7 +2,6 @@ import { createThemedStyles, useAppTheme } from "@/hooks/useAppTheme";
 import { useNow } from "@/hooks/useNow";
 import { addDays, daysBetween, formatLongDate, getAppDay } from "@/lib/dates";
 import { listEntries, type Entry } from "@/lib/entries";
-import { useUserId } from "@/providers/AuthProvider";
 import { useSettings } from "@/providers/SettingsProvider";
 import { Link, useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
@@ -11,8 +10,6 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "
 const PAGE_SIZE = 14;
 
 export default function History() {
-  const userId = useUserId();
-
   const { reflectionEndHour } = useSettings();
   const yesterday = addDays(getAppDay(useNow(), reflectionEndHour), -1);
 
@@ -28,7 +25,6 @@ export default function History() {
 
   useFocusEffect(
     useCallback(() => {
-      if (!userId) return;
       let cancelled = false;
       const limit = Math.max(PAGE_SIZE, loadedCount.current);
       listEntries({ throughDay: yesterday, limit })
@@ -45,7 +41,7 @@ export default function History() {
       return () => {
         cancelled = true;
       };
-    }, [userId, yesterday])
+    }, [yesterday])
   );
 
   async function loadMore() {

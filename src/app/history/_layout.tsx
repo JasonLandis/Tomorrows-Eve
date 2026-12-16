@@ -5,7 +5,7 @@ export default function HistoryLayout() {
     <Stack>
       <Stack.Screen
         name="index"
-        options={{ title: "History", headerShown: process.env.EXPO_OS !== "web" }}
+        options={{ title: "History" }}
       />
     </Stack>
   );

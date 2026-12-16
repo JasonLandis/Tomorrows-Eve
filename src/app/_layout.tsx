@@ -1,4 +1,3 @@
-import { AuthProvider } from "@/providers/AuthProvider";
 import { useReminders } from "@/hooks/useReminders";
 import { SettingsProvider } from "@/providers/SettingsProvider";
 import { useAppTheme } from "@/hooks/useAppTheme";
@@ -6,17 +5,12 @@ import { navigationThemes } from "@/lib/theme";
 import { ThemeProvider } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import { StatusBar } from "expo-status-bar";
-import * as WebBrowser from "expo-web-browser";
-
-WebBrowser.maybeCompleteAuthSession();
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <SettingsProvider>
-        <ThemedTabs />
-      </SettingsProvider>
-    </AuthProvider>
+    <SettingsProvider>
+      <ThemedTabs />
+    </SettingsProvider>
   );
 }
 

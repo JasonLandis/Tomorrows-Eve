@@ -3,7 +3,6 @@ import { useNow } from "@/hooks/useNow";
 import { addDays, formatLongDate, getAppDay, isHourInWindow } from "@/lib/dates";
 import { getEntries, MAX_TEXT_LENGTH, saveReflection, type Entry } from "@/lib/entries";
 import { syncReminders } from "@/lib/reminders";
-import { useUserId } from "@/providers/AuthProvider";
 import { useSettings } from "@/providers/SettingsProvider";
 import { useEffect, useState } from "react";
 import {
@@ -37,8 +36,6 @@ function TodayScreen({ day, currentHour }: TodayScreenProps) {
   const isReflectionTime = isHourInWindow(currentHour, reflectionStartHour, reflectionEndHour);
   const [isReflecting, setIsReflecting] = useState(false);
 
-  const userId = useUserId();
-
   const tomorrow = addDays(day, 1);
   const [today, setToday] = useState<Entry | null>(null);
   const [next, setNext] = useState<Entry | null>(null);
@@ -50,7 +47,6 @@ function TodayScreen({ day, currentHour }: TodayScreenProps) {
   const { colors } = useAppTheme();
 
   useEffect(() => {
-    if (!userId) return;
     let cancelled = false;
     getEntries([day, tomorrow])
       .then((entries) => {
@@ -66,7 +62,7 @@ function TodayScreen({ day, currentHour }: TodayScreenProps) {
     return () => {
       cancelled = true;
     };
-  }, [userId, day, tomorrow]);
+  }, [day, tomorrow]);
 
   const message = today?.message ?? "";
   const reflection: Reflection | null =
@@ -79,9 +75,8 @@ function TodayScreen({ day, currentHour }: TodayScreenProps) {
         };
 
   async function handleSave(value: Reflection) {
-    if (!userId) throw new Error("Not signed in yet. Try again in a moment.");
-    await saveReflection(userId, day, tomorrow, value);
-    syncReminders({ enabled: reminderEnabled, reflectionEndHour, userId });
+    await saveReflection(day, tomorrow, value);
+    syncReminders({ enabled: reminderEnabled, reflectionEndHour });
     setToday((prev) => ({
       day,
       message: prev?.message ?? null,

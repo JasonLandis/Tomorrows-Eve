@@ -3,24 +3,20 @@ import { AndroidImportance, IosAuthorizationStatus } from "expo-notifications";
 import { addDays, getAppDay, parseDay } from "./dates";
 import { getEntry } from "./entries";
 
-export const REMINDERS_SUPPORTED = process.env.EXPO_OS !== "web";
-
 const CHANNEL_ID = "reflection-reminders"; // The Android channel that each notification belongs to
 
 // Number of days that notifcations can be scheduled in advance. This number is large because it is primarily for 
 // users who have not opened the app in an extended period of time so that they will still receive notifications
 const DAYS_AHEAD = 14;
 
-if (REMINDERS_SUPPORTED) {
-  Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowBanner: true,
-      shouldShowList: true,
-      shouldPlaySound: false,
-      shouldSetBadge: false,
-    }),
-  });
-}
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: false,
+    shouldSetBadge: false,
+  }),
+});
 
 // This method is only for Android devices
 // It ensures that a connection is made to the reflection-reminders channel with default importance
@@ -40,7 +36,6 @@ function isGranted(status: Notifications.NotificationPermissionsStatus): boolean
 }
 
 export async function requestReminderPermission(): Promise<boolean> {
-  if (!REMINDERS_SUPPORTED) return false;
   await ensureChannel();
   const current = await Notifications.getPermissionsAsync();
   if (isGranted(current)) return true;
@@ -57,7 +52,6 @@ function reminderTime(day: string, reflectionEndHour: number): Date {
 export type ReminderOptions = {
   enabled: boolean;
   reflectionEndHour: number;
-  userId: string | null;
 };
 
 let queue: Promise<void> = Promise.resolve();
@@ -70,8 +64,7 @@ export function syncReminders(options: ReminderOptions): Promise<void> {
   return queue;
 }
 
-async function scheduleReminders({ enabled, reflectionEndHour, userId }: ReminderOptions) {
-  if (!REMINDERS_SUPPORTED) return;
+async function scheduleReminders({ enabled, reflectionEndHour }: ReminderOptions) {
   await Notifications.cancelAllScheduledNotificationsAsync();
   if (!enabled || !isGranted(await Notifications.getPermissionsAsync())) return;
   await ensureChannel();
@@ -79,12 +72,10 @@ async function scheduleReminders({ enabled, reflectionEndHour, userId }: Reminde
   const now = new Date();
   const today = getAppDay(now, reflectionEndHour);
 
-  const reflectedToday = userId
-    ? await getEntry(today).then(
-        (entry) => entry?.satisfied != null,
-        () => false
-      )
-    : false;
+  const reflectedToday = await getEntry(today).then(
+    (entry) => entry?.satisfied != null,
+    () => false
+  );
 
   for (let i = 0; i < DAYS_AHEAD; i++) {
     if (i === 0 && reflectedToday) continue;

@@ -1,25 +1,14 @@
 import { createThemedStyles, useAppTheme } from "@/hooks/useAppTheme";
-import {
-  AccountCanceledError,
-  AccountError,
-  connectAccount,
-  signOut,
-  type AccountMode,
-  type AccountProvider,
-} from "@/lib/account";
 import { confirmAction } from "@/lib/confirm";
 import { formatHour } from "@/lib/dates";
-import { REMINDERS_SUPPORTED, requestReminderPermission } from "@/lib/reminders";
-import { useUser } from "@/providers/AuthProvider";
+import { requestReminderPermission } from "@/lib/reminders";
 import {
   MAX_REFLECTION_END_HOUR,
   useSettings,
   type AppearanceSetting,
 } from "@/providers/SettingsProvider";
-import * as AppleAuthentication from "expo-apple-authentication";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
-  ActivityIndicator,
   Linking,
   Pressable,
   ScrollView,
@@ -27,11 +16,6 @@ import {
   Text,
   View,
 } from "react-native";
-
-// Sign in with Apple is offered only on iOS, via the native sheet. Android and web would need
-// Apple's web sign-in (a Services ID and a client secret that expires every 6 months), which
-// isn't set up, so they offer Google only.
-const IS_IOS = process.env.EXPO_OS === "ios";
 
 const APPEARANCE_OPTIONS: { value: AppearanceSetting; label: string }[] = [
   { value: "system", label: "System" },
@@ -57,8 +41,6 @@ export default function Settings() {
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic"
     >
-      <AccountSection />
-
       <View style={styles.section}>
         <Text style={styles.label}>Appearance</Text>
         <View style={styles.segmented} accessibilityRole="radiogroup">
@@ -105,7 +87,7 @@ export default function Settings() {
         </View>
       </View>
 
-      {REMINDERS_SUPPORTED && <ReminderSetting />}
+      <ReminderSetting />
 
       <Pressable
         onPress={() =>
@@ -281,170 +263,4 @@ const useStyles = createThemedStyles((t) => ({
   hourText: { flex: 1, fontSize: t.fontSize.headline, textAlign: "center", color: t.colors.text },
   resetButton: { alignSelf: "center", paddingVertical: t.spacing.sm },
   resetButtonText: { fontSize: t.fontSize.body, color: t.colors.danger },
-}));
-
-function AccountSection() {
-  const user = useUser();
-  const styles = useAccountStyles();
-  const { colors, dark } = useAppTheme();
-
-  const [mode, setMode] = useState<AccountMode>("link");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [nativeAppleAvailable, setNativeAppleAvailable] = useState(false);
-
-  useEffect(() => {
-    if (!IS_IOS) return;
-    AppleAuthentication.isAvailableAsync().then(setNativeAppleAvailable);
-  }, []);
-
-  if (!user) {
-    return (
-      <View style={styles.section}>
-        <Text style={styles.label}>Account</Text>
-        <ActivityIndicator color={colors.textMuted} />
-      </View>
-    );
-  }
-
-  async function connect(provider: AccountProvider) {
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await connectAccount(provider, mode);
-      setMode("link");
-    } catch (e) {
-      if (e instanceof AccountCanceledError) return;
-      if (e instanceof AccountError && e.code === "identity_already_exists") {
-        setError("That account already exists. Use Sign in instead.");
-      } else {
-        setError((e as Error).message);
-      }
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  function handleSignOut() {
-    confirmAction(
-      "Sign out?",
-      "Your entries are saved to your account. Sign in again to see them.",
-      "Sign out",
-      async () => {
-        setBusy(true);
-        setError(null);
-        try {
-          await signOut();
-        } catch (e) {
-          setError((e as Error).message);
-        } finally {
-          setBusy(false);
-        }
-      }
-    );
-  }
-
-  if (!user.is_anonymous) {
-    return (
-      <View style={styles.section}>
-        <View style={styles.text}>
-          <Text style={styles.label}>Account</Text>
-          <Text style={styles.hint}>Signed in as {user.email ?? "your account"}</Text>
-        </View>
-        <Pressable
-          onPress={handleSignOut}
-          disabled={busy}
-          accessibilityRole="button"
-          style={[styles.button, busy && styles.disabled]}
-        >
-          <Text style={styles.buttonText}>Sign out</Text>
-        </Pressable>
-        {error && <Text style={styles.error}>{error}</Text>}
-      </View>
-    );
-  }
-
-  const creating = mode === "link";
-
-  return (
-    <View style={styles.section}>
-      <View style={styles.text}>
-        <Text style={styles.label}>{creating ? "Create an account" : "Sign in"}</Text>
-        <Text style={styles.hint}>
-          {creating
-            ? "Your entries are tied to this device. Create an account to keep them if you switch phones or reinstall the app."
-            : "Signing in switches to your existing account. Entries made on this device without an account won't carry over."}
-        </Text>
-      </View>
-
-      {IS_IOS && nativeAppleAvailable && (
-        <AppleAuthentication.AppleAuthenticationButton
-          key={mode}
-          buttonType={
-            creating
-              ? AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP
-              : AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN
-          }
-          buttonStyle={
-            dark
-              ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
-              : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
-          }
-          cornerRadius={12}
-          onPress={() => connect("apple")}
-          style={[styles.appleButton, busy && styles.disabled]}
-        />
-      )}
-
-      <Pressable
-        onPress={() => connect("google")}
-        disabled={busy}
-        accessibilityRole="button"
-        style={[styles.button, busy && styles.disabled]}
-      >
-        <Text style={styles.buttonText}>Continue with Google</Text>
-      </Pressable>
-
-      {busy && <ActivityIndicator color={colors.textMuted} />}
-      {error && <Text style={styles.error}>{error}</Text>}
-
-      <Pressable
-        onPress={() => {
-          setMode(creating ? "signIn" : "link");
-          setError(null);
-        }}
-        disabled={busy}
-        accessibilityRole="button"
-        hitSlop={8}
-        style={styles.switchMode}
-      >
-        <Text style={styles.switchModeText}>
-          {creating ? "Already have an account? Sign in" : "New here? Create an account"}
-        </Text>
-      </Pressable>
-    </View>
-  );
-}
-
-const useAccountStyles = createThemedStyles((t) => ({
-  section: { gap: t.spacing.md },
-  text: { gap: t.spacing.xs },
-  label: { fontSize: t.fontSize.headline, color: t.colors.text },
-  hint: { fontSize: t.fontSize.footnote, color: t.colors.textMuted },
-  button: {
-    height: 44,
-    borderRadius: t.radius.md,
-    borderWidth: 1,
-    borderColor: t.colors.border,
-    backgroundColor: t.colors.surface,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  buttonText: { fontSize: t.fontSize.body, fontWeight: "600", color: t.colors.text },
-  appleButton: { width: "100%", height: 44 },
-  disabled: { opacity: 0.5 },
-  error: { fontSize: t.fontSize.footnote, color: t.colors.danger },
-  switchMode: { alignSelf: "center", paddingVertical: t.spacing.xs },
-  switchModeText: { fontSize: t.fontSize.subhead, color: t.colors.primary },
 }));

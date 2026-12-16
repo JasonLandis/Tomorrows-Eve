@@ -1,7 +1,7 @@
-Update the site url in Supabase when I know what the production domain is
-Configure Github through Supabase and Expo
-Add direct Email authentication with Resend
+Understand everything
+Configure Github through Expo
 Test on Android
 Create widget
-Organize assets
-Understand everything
+Make logo look better
+Remove authentication stuff from websites
+Create a new build and copy my current data over

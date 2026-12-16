@@ -5,7 +5,7 @@ export default function SettingsLayout() {
     <Stack>
       <Stack.Screen
         name="index"
-        options={{ title: "Settings", headerShown: process.env.EXPO_OS !== "web" }}
+        options={{ title: "Settings" }}
       />
     </Stack>
   );

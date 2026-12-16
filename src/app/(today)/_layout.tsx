@@ -5,7 +5,7 @@ export default function TodayLayout() {
     <Stack>
       <Stack.Screen
         name="index"
-        options={{ title: "Today", headerShown: process.env.EXPO_OS !== "web" }}
+        options={{ title: "Today" }}
       />
     </Stack>
   );

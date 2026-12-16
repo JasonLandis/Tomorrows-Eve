@@ -57,7 +57,7 @@ export const fontSize = {
   largeTitle: 24,
 } as const;
 
-// Used for the web view so that the content of each page doesn't span the entire screen horizontally
+// Keeps each page's content a centered column on wide screens (tablets) instead of spanning the full width
 export const readableWidth = {
   width: "100%",
   maxWidth: 640,

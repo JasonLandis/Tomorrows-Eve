@@ -1,14 +1,12 @@
 import { createThemedStyles, useAppTheme } from "@/hooks/useAppTheme";
 import { formatLongDate } from "@/lib/dates";
 import { getEntry, type Entry } from "@/lib/entries";
-import { useUserId } from "@/providers/AuthProvider";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, Text } from "react-native";
 
 export default function EntryDetail() {
   const { day } = useLocalSearchParams<{ day: string }>();
-  const userId = useUserId();
 
   const [entry, setEntry] = useState<Entry | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
@@ -16,7 +14,7 @@ export default function EntryDetail() {
   const { colors } = useAppTheme();
 
   useEffect(() => {
-    if (!userId || !day) return;
+    if (!day) return;
     let cancelled = false;
     getEntry(day)
       .then((data) => {
@@ -28,7 +26,7 @@ export default function EntryDetail() {
     return () => {
       cancelled = true;
     };
-  }, [userId, day]);
+  }, [day]);
 
   return (
     <ScrollView

@@ -1,6 +1,6 @@
 # Tomorrow's Eve
 
-A minimalist reflection app for iOS, Android, and the web, built with Expo and Supabase.
+A minimalist reflection app for iOS and Android, built with Expo.
 
 Each night, during a reflection window you choose, Tomorrow's Eve asks you three things:
 
@@ -14,11 +14,10 @@ The point isn't to check off everything in your note. It's to end each day feeli
 
 ### Core ideas
 - **Strict by design.** Past entries and today's note can't be edited.
-- **Anonymous by default.** No account needed, but your entries are tied to the device. Create an account anytime to sync data across multiple devices.
+- **Private by default.** No account, no server. Your entries are stored only on your device.
 - **No streaks.** Missing a day is fine.
 - **Gaps are expected.** History shows every kind of day: full entries, partial ones, and blank ones.
 - **Minimal on purpose.** No unnecessary features or settings.
 
 ### Future ideas
-- An AI agent that reads user's entries and can provide feedback.
 - A system where users can send each other encouraging messages anonymously. This will be optional and on a per message basis.
