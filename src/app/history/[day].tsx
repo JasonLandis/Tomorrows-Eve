@@ -10,6 +10,7 @@ export default function EntryDetail() {
 
   const [entry, setEntry] = useState<Entry | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
+  
   const styles = useStyles();
   const { colors } = useAppTheme();
 

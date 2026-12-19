@@ -11,14 +11,17 @@ const PAGE_SIZE = 14;
 
 export default function History() {
   const { reflectionEndHour } = useSettings();
+  
   const yesterday = addDays(getAppDay(useNow(), reflectionEndHour), -1);
 
   const [entries, setEntries] = useState<Entry[] | null>(null);
+
   const [error, setError] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
   const loadedCount = useRef(0);
+  const loadingMoreRef = useRef(false);
 
   const styles = useStyles();
   const { colors } = useAppTheme();
@@ -45,7 +48,8 @@ export default function History() {
   );
 
   async function loadMore() {
-    if (!entries || entries.length === 0 || !hasMore || loadingMore) return;
+    if (!entries || entries.length === 0 || !hasMore || loadingMoreRef.current) return;
+    loadingMoreRef.current = true;
     setLoadingMore(true);
     setLoadMoreError(null);
     try {
@@ -62,6 +66,7 @@ export default function History() {
     } catch (e) {
       setLoadMoreError((e as Error).message);
     } finally {
+      loadingMoreRef.current = false;
       setLoadingMore(false);
     }
   }

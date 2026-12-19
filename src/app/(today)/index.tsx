@@ -1,5 +1,6 @@
 import { createThemedStyles, useAppTheme } from "@/hooks/useAppTheme";
 import { useNow } from "@/hooks/useNow";
+import { confirmAction } from "@/lib/confirm";
 import { addDays, formatLongDate, getAppDay, isHourInWindow } from "@/lib/dates";
 import { getEntries, MAX_TEXT_LENGTH, saveReflection, type Entry, type Reflection } from "@/lib/entries";
 import { syncReminders } from "@/lib/reminders";
@@ -78,17 +79,17 @@ function TodayScreen({ day, currentHour }: TodayScreenProps) {
   async function handleSave(reflection: Reflection) {
     await saveReflection(day, nextDay, reflection);
     syncReminders({ enabled: reminderEnabled, reflectionEndHour });
-    setToday((prev) => ({
+    setToday((prev: Entry | null) => ({
       day,
       message: prev?.message ?? null,
       satisfied: reflection.satisfied,
       reflection: reflection.reflectionMessage,
     }));
-    setTomorrow((prev) => ({
+    setTomorrow(() => ({
       day: nextDay,
       message: reflection.messageForTomorrow,
-      satisfied: prev?.satisfied ?? null,
-      reflection: prev?.reflection ?? null,
+      satisfied: null,
+      reflection: null,
     }));
     setIsReflecting(false);
   }
@@ -202,14 +203,30 @@ function ReflectionModal({ visible, initial, onSave, onClose }: ReflectionModalP
 
   const canSave = satisfied !== null && !saving;
 
+  const isDirty =
+    satisfied !== (initial?.satisfied ?? null) ||
+    normalizeText(reflectionMessage) !== normalizeText(initial?.reflectionMessage ?? null) ||
+    normalizeText(messageForTomorrow) !== normalizeText(initial?.messageForTomorrow ?? null);
+
+  function handleClose() {
+    if (!isDirty) {
+      onClose();
+      return;
+    }
+    confirmAction("Discard changes?", "Your reflection won't be saved.", "Discard", () => {
+      loadDrafts();
+      onClose();
+    });
+  }
+
   async function handleSave() {
     setSaving(true);
     setSaveError(null);
     try {
       await onSave({
         satisfied: satisfied,
-        reflectionMessage: reflectionMessage?.trim() ? reflectionMessage.trim() : null,
-        messageForTomorrow: messageForTomorrow?.trim() ? messageForTomorrow.trim() : null,
+        reflectionMessage: normalizeText(reflectionMessage),
+        messageForTomorrow: normalizeText(messageForTomorrow),
       });
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : "Couldn't save. Please try again.");
@@ -224,12 +241,12 @@ function ReflectionModal({ visible, initial, onSave, onClose }: ReflectionModalP
       animationType="slide"
       presentationStyle="pageSheet"
       onShow={loadDrafts}
-      onRequestClose={onClose}
+      onRequestClose={handleClose}
     >
       <SafeAreaView style={styles.screen}>
         <KeyboardAvoidingView behavior="padding" style={styles.screen}>
           <View style={styles.header}>
-            <Pressable onPress={onClose} hitSlop={8}>
+            <Pressable onPress={handleClose} hitSlop={8}>
               <Text style={styles.secondaryAction}>Cancel</Text>
             </Pressable>
             <Text style={styles.title}>Reflection</Text>
@@ -284,6 +301,11 @@ function ReflectionModal({ visible, initial, onSave, onClose }: ReflectionModalP
       </SafeAreaView>
     </Modal>
   );
+}
+
+function normalizeText(text: string | null): string | null {
+  const trimmed = text?.trim();
+  return trimmed ? trimmed : null;
 }
 
 type ChoiceButtonProps = {

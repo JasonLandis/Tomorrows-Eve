@@ -1,14 +1,15 @@
 import { createThemedStyles, useAppTheme } from "@/hooks/useAppTheme";
 import { confirmAction } from "@/lib/confirm";
 import { formatHour } from "@/lib/dates";
-import { requestReminderPermission } from "@/lib/reminders";
+import { hasReminderPermission, requestReminderPermission } from "@/lib/reminders";
 import {
   MAX_REFLECTION_END_HOUR,
   useSettings,
   type AppearanceSetting,
 } from "@/providers/SettingsProvider";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
+  AppState,
   Linking,
   Pressable,
   ScrollView,
@@ -112,7 +113,29 @@ function ReminderSetting() {
   const { reminderEnabled, setReminderEnabled, reflectionEndHour } = useSettings();
   const { colors } = useAppTheme();
   const styles = useStyles();
-  const [blocked, setBlocked] = useState(false);
+
+  const [blocked, setBlocked] = useState(false); // True after the user tried to turn reminders on and permission was denied
+  const [granted, setGranted] = useState<boolean | null>(null); // The OS permission as of the last check; null until the first check finishes
+
+  // Re-check when the app returns to the foreground, since the user may have changed the permission in the system Settings app
+  useEffect(() => {
+    let cancelled = false;
+    const check = () =>
+      hasReminderPermission().then(
+        (result) => {
+          if (!cancelled) setGranted(result);
+        },
+        () => {}
+      );
+    check();
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") check();
+    });
+    return () => {
+      cancelled = true;
+      subscription.remove();
+    };
+  }, []);
 
   async function toggle(enabled: boolean) {
     setBlocked(false);
@@ -121,11 +144,15 @@ function ReminderSetting() {
       return;
     }
     if (await requestReminderPermission()) {
+      setGranted(true);
       setReminderEnabled(true);
     } else {
+      setGranted(false);
       setBlocked(true);
     }
   }
+
+  const showPermissionWarning = granted === false && (reminderEnabled || blocked);
 
   return (
     <View style={styles.section}>
@@ -144,10 +171,10 @@ function ReminderSetting() {
           accessibilityLabel="Reflection reminder"
         />
       </View>
-      {blocked && (
+      {showPermissionWarning && (
         <Pressable onPress={() => Linking.openSettings()} accessibilityRole="button">
           <Text style={styles.warning}>
-            Notifications are turned off for this app. Tap to open Settings and allow them.
+            Notifications are turned off for this app. Tap here to open Settings and allow them.
           </Text>
         </Pressable>
       )}

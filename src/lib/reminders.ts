@@ -35,6 +35,11 @@ function isGranted(status: Notifications.NotificationPermissionsStatus): boolean
   return status.granted || status.ios?.status === IosAuthorizationStatus.PROVISIONAL;
 }
 
+// Checks the current permission without prompting the user
+export async function hasReminderPermission(): Promise<boolean> {
+  return isGranted(await Notifications.getPermissionsAsync());
+}
+
 export async function requestReminderPermission(): Promise<boolean> {
   await ensureChannel();
   const current = await Notifications.getPermissionsAsync();
