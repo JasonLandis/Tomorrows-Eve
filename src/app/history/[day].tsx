@@ -52,10 +52,10 @@ export default function EntryDetail() {
             <Text
               style={[
                 styles.status,
-                entry.satisfied ? styles.statusSatisfied : styles.statusUnsatisfied,
+                entry.satisfied === 1 ? styles.statusSatisfied : styles.statusUnsatisfied,
               ]}
             >
-              {entry.satisfied ? "Satisfied" : "Not satisfied"}
+              {entry.satisfied === 1 ? "Satisfied" : "Not satisfied"}
             </Text>
           )}
           {entry.reflection ? <Text style={styles.reflection}>{entry.reflection}</Text> : null}
@@ -68,7 +68,6 @@ export default function EntryDetail() {
 const useStyles = createThemedStyles((t) => ({
   screen: { flex: 1, backgroundColor: t.colors.background },
   content: {
-    ...t.readableWidth,
     alignItems: "center",
     gap: t.spacing.lg,
     paddingHorizontal: t.spacing.xl,

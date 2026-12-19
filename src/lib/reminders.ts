@@ -85,7 +85,6 @@ async function scheduleReminders({ enabled, reflectionEndHour }: ReminderOptions
       content: {
         title: "1 hour left to reflect",
         body: 'Take some time to look back on today.',
-        data: { url: "/" },
       },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,

@@ -1,7 +1,4 @@
 // Hours are 0–23 everywhere: 0 is midnight, 12 is noon.
-// Days are "YYYY-MM-DD" strings in the device's local time zone, like "2026-11-28".
-
-const MS_PER_DAY = 86_400_000;
 
 // new Date(2026, 10, 28, 15, 30) → "2026-11-28"
 export function toDayString(date: Date): string {
@@ -10,7 +7,7 @@ export function toDayString(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-// "2026-11-28" → Converts a date string to a local Date object with a time set to midnight (the start of the day)
+// "2026-11-28" → A local Date object with a time set to midnight (the start of the day)
 export function parseDay(day: string): Date {
   const [year, month, date] = day.split("-").map(Number);
   return new Date(year, month - 1, date);
@@ -45,7 +42,7 @@ export function addDays(day: string, amount: number): string {
 // daysBetween("2026-11-25", "2026-11-28") → 3
 export function daysBetween(from: string, to: string): number {
   // Rounding absorbs the 23- or 25-hour days around daylight saving changes.
-  return Math.round((parseDay(to).getTime() - parseDay(from).getTime()) / MS_PER_DAY);
+  return Math.round((parseDay(to).getTime() - parseDay(from).getTime()) / 86_400_000);
 }
 
 // "2026-11-28" → "November 28th, 2026"

@@ -10,8 +10,6 @@ Expo ships breaking changes every SDK release. APIs you remember are likely rena
 
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
-
 ```bash
 npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
 npx expo start              # start the dev server
@@ -32,13 +30,13 @@ Run lint and typecheck before declaring any task done.
 
 ## Project layout
 
-- `src/lib/` — plain TypeScript, no React: SQLite queries (`entries.ts`), date helpers (`dates.ts`), notification scheduling, theme tokens (`theme.ts`: colors, spacing, font sizes, navigation themes).
-- `src/providers/` — React context providers and their hooks (`SettingsProvider.tsx`).
-- `src/hooks/` — other React hooks (`useNow`, `useReminders`, `useAppTheme`). Style components with `createThemedStyles` from `@/hooks/useAppTheme`. Spread `...t.readableWidth` into each screen's content container so it stays a centered column on tablets.
+- `src/lib/` — plain TypeScript, no React.
+- `src/providers/` — React context providers and their hooks.
+- `src/hooks/` — Other React hooks.
 
 ## Building with EAS
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
+Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run `npx eas-cli@latest <command>`; substitute that for bare `eas` in docs examples.
 Docs: https://docs.expo.dev/eas/index.md
 
 ## Local storage
@@ -50,18 +48,8 @@ All data stays on the device. There is no backend, no accounts, and no sync.
 
 ### Schema
 
-```sql
-CREATE TABLE entries (
-  day TEXT PRIMARY KEY NOT NULL,                              -- app day, "YYYY-MM-DD"
-  message TEXT CHECK (length(message) <= 500),
-  reflection TEXT CHECK (length(reflection) <= 500),
-  satisfied INTEGER CHECK (satisfied IN (0, 1))               -- SQLite has no boolean; mapped in entries.ts
-);
-```
-
+- Schema changes are migrations in `migrate()` in `src/lib/migrations.ts` (called only from `getDb()` in `entries.ts`), tracked with `PRAGMA user_version`: bump `DATABASE_VERSION` and add a step that upgrades from the previous version. Never edit an existing step; users' databases already ran it. Update this section to match.
 - One row per day. `message` is the note written the night before for that `day`; `satisfied` and `reflection` are filled in that evening. Writes upsert with `ON CONFLICT (day)`.
-- The 500-char limits come from `MAX_TEXT_LENGTH` in `src/lib/entries.ts`.
-- Schema changes are migrations in `migrate()` in `entries.ts`, tracked with `PRAGMA user_version`: bump `DATABASE_VERSION` and add a step that upgrades from the previous version. Never edit an existing step; users' databases already ran it. Update this section to match.
 
 ## Rules
 

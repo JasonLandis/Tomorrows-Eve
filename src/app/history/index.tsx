@@ -133,14 +133,14 @@ function EntryRow({ item }: { item: Entry }) {
       <Pressable
         style={StyleSheet.flatten([
           styles.row,
-          item.satisfied === true && styles.rowSatisfied,
-          item.satisfied === false && styles.rowUnsatisfied,
+          item.satisfied === 1 && styles.rowSatisfied,
+          item.satisfied === 0 && styles.rowUnsatisfied,
           item.satisfied === null && !!item.message && styles.rowNotReflected,
         ])}
         accessibilityLabel={`${formatLongDate(item.day)}. ${item.message || "No message"}. ${
           item.satisfied === null
             ? "Not reflected on"
-            : item.satisfied
+            : item.satisfied === 1
               ? "Satisfied"
               : "Not satisfied"
         }`}
@@ -163,7 +163,7 @@ const useStyles = createThemedStyles((t) => ({
     backgroundColor: t.colors.background,
   },
   screen: { flex: 1, backgroundColor: t.colors.background },
-  list: { ...t.readableWidth, padding: t.spacing.lg, gap: t.spacing.md },
+  list: { padding: t.spacing.lg, gap: t.spacing.md },
   row: {
     padding: t.spacing.lg,
     borderRadius: t.radius.md,

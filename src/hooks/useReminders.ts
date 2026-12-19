@@ -1,7 +1,5 @@
 import { syncReminders } from "@/lib/reminders";
 import { useSettings } from "@/providers/SettingsProvider";
-import * as Notifications from "expo-notifications";
-import { router } from "expo-router";
 import { useEffect } from "react";
 import { AppState } from "react-native";
 
@@ -16,17 +14,4 @@ export function useReminders() {
     });
     return () => subscription.remove();
   }, [reminderEnabled, reflectionEndHour]);
-
-  useEffect(() => {
-    function open(response: Notifications.NotificationResponse | null) {
-      if (response?.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
-      const url = response.notification.request.content.data?.url;
-      if (typeof url === "string") router.navigate(url as "/");
-    }
-
-    open(Notifications.getLastNotificationResponse());
-    Notifications.clearLastNotificationResponse();
-    const subscription = Notifications.addNotificationResponseReceivedListener(open);
-    return () => subscription.remove();
-  }, []);
 }

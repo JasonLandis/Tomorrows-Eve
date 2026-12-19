@@ -1,7 +1,7 @@
 import { createThemedStyles, useAppTheme } from "@/hooks/useAppTheme";
 import { useNow } from "@/hooks/useNow";
 import { addDays, formatLongDate, getAppDay, isHourInWindow } from "@/lib/dates";
-import { getEntries, MAX_TEXT_LENGTH, saveReflection, type Entry } from "@/lib/entries";
+import { getEntries, MAX_TEXT_LENGTH, saveReflection, type Entry, type Reflection } from "@/lib/entries";
 import { syncReminders } from "@/lib/reminders";
 import { useSettings } from "@/providers/SettingsProvider";
 import { useEffect, useState } from "react";
@@ -32,13 +32,14 @@ type TodayScreenProps = {
 };
 
 function TodayScreen({ day, currentHour }: TodayScreenProps) {
+  const nextDay = addDays(day, 1);
+
   const { reflectionStartHour, reflectionEndHour, reminderEnabled } = useSettings();
   const isReflectionTime = isHourInWindow(currentHour, reflectionStartHour, reflectionEndHour);
   const [isReflecting, setIsReflecting] = useState(false);
 
-  const tomorrow = addDays(day, 1);
   const [today, setToday] = useState<Entry | null>(null);
-  const [next, setNext] = useState<Entry | null>(null);
+  const [tomorrow, setTomorrow] = useState<Entry | null>(null);
 
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -48,11 +49,11 @@ function TodayScreen({ day, currentHour }: TodayScreenProps) {
 
   useEffect(() => {
     let cancelled = false;
-    getEntries([day, tomorrow])
+    getEntries([day, nextDay])
       .then((entries) => {
         if (cancelled) return;
         setToday(entries.find((e) => e.day === day) ?? null);
-        setNext(entries.find((e) => e.day === tomorrow) ?? null);
+        setTomorrow(entries.find((e) => e.day === nextDay) ?? null);
         setLoadError(null);
         setLoaded(true);
       })
@@ -62,30 +63,30 @@ function TodayScreen({ day, currentHour }: TodayScreenProps) {
     return () => {
       cancelled = true;
     };
-  }, [day, tomorrow]);
+  }, [day, nextDay]);
 
-  const message = today?.message ?? "";
+  const message = today?.message ?? null;
   const reflection: Reflection | null =
     today?.satisfied == null
       ? null
       : {
           satisfied: today.satisfied,
-          reflectionMessage: today.reflection ?? "",
-          messageForTomorrow: next?.message ?? "",
+          reflectionMessage: today.reflection ?? null,
+          messageForTomorrow: tomorrow?.message ?? null,
         };
 
-  async function handleSave(value: Reflection) {
-    await saveReflection(day, tomorrow, value);
+  async function handleSave(reflection: Reflection) {
+    await saveReflection(day, nextDay, reflection);
     syncReminders({ enabled: reminderEnabled, reflectionEndHour });
     setToday((prev) => ({
       day,
       message: prev?.message ?? null,
-      satisfied: value.satisfied,
-      reflection: value.reflectionMessage || null,
+      satisfied: reflection.satisfied,
+      reflection: reflection.reflectionMessage,
     }));
-    setNext((prev) => ({
-      day: tomorrow,
-      message: value.messageForTomorrow,
+    setTomorrow((prev) => ({
+      day: nextDay,
+      message: reflection.messageForTomorrow,
       satisfied: prev?.satisfied ?? null,
       reflection: prev?.reflection ?? null,
     }));
@@ -107,8 +108,8 @@ function TodayScreen({ day, currentHour }: TodayScreenProps) {
           ) : !loaded ? (
             <ActivityIndicator color={colors.textMuted} />
           ) : (
-            <Text style={[styles.message, message === "" && styles.noMessage]}>
-              {message === "" ? "No message set for today" : message}
+            <Text style={[styles.message, message === null && styles.noMessage]}>
+              {message === null ? "No message set for today" : message}
             </Text>
           )}
         </View>
@@ -141,7 +142,6 @@ function TodayScreen({ day, currentHour }: TodayScreenProps) {
 const useStyles = createThemedStyles((t) => ({
   screen: { flex: 1, backgroundColor: t.colors.background },
   content: {
-    ...t.readableWidth,
     gap: t.spacing.xxl,
     paddingHorizontal: t.spacing.xl,
     paddingTop: t.spacing.xxl,
@@ -163,7 +163,6 @@ const useStyles = createThemedStyles((t) => ({
     backgroundColor: t.colors.background,
   },
   reflectButton: {
-    ...t.readableWidth,
     paddingVertical: 14,
     borderRadius: t.radius.md,
     borderWidth: 2,
@@ -176,12 +175,6 @@ const useStyles = createThemedStyles((t) => ({
   reflectButtonTextDone: { color: t.colors.primary },
 }));
 
-type Reflection = {
-  satisfied: boolean;
-  reflectionMessage: string;
-  messageForTomorrow: string;
-};
-
 type ReflectionModalProps = {
   visible: boolean;
   initial: Reflection | null;
@@ -190,9 +183,9 @@ type ReflectionModalProps = {
 };
 
 function ReflectionModal({ visible, initial, onSave, onClose }: ReflectionModalProps) {
-  const [satisfied, setSatisfied] = useState<boolean | null>(null);
-  const [reflectionMessage, setReflectionMessage] = useState("");
-  const [messageForTomorrow, setMessageForTomorrow] = useState("");
+  const [satisfied, setSatisfied] = useState<number | null>(null); // 1 or 0 or NULL
+  const [reflectionMessage, setReflectionMessage] = useState<string | null>(null);
+  const [messageForTomorrow, setMessageForTomorrow] = useState<string | null>(null);
 
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -202,25 +195,21 @@ function ReflectionModal({ visible, initial, onSave, onClose }: ReflectionModalP
 
   function loadDrafts() {
     setSatisfied(initial?.satisfied ?? null);
-    setReflectionMessage(initial?.reflectionMessage ?? "");
-    setMessageForTomorrow(initial?.messageForTomorrow ?? "");
+    setReflectionMessage(initial?.reflectionMessage ?? null);
+    setMessageForTomorrow(initial?.messageForTomorrow ?? null);
     setSaveError(null);
   }
 
-  const canSave =
-    satisfied !== null &&
-    reflectionMessage.trim() !== "" && // Reflection message should be optional
-    messageForTomorrow.trim() !== "" &&
-    !saving;
+  const canSave = satisfied !== null && !saving;
 
   async function handleSave() {
     setSaving(true);
     setSaveError(null);
     try {
       await onSave({
-        satisfied: satisfied!,
-        reflectionMessage: reflectionMessage.trim(),
-        messageForTomorrow: messageForTomorrow.trim(),
+        satisfied: satisfied,
+        reflectionMessage: reflectionMessage?.trim() ? reflectionMessage.trim() : null,
+        messageForTomorrow: messageForTomorrow?.trim() ? messageForTomorrow.trim() : null,
       });
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : "Couldn't save. Please try again.");
@@ -257,20 +246,20 @@ function ReflectionModal({ visible, initial, onSave, onClose }: ReflectionModalP
             <View style={styles.choices}>
               <ChoiceButton
                 label="Yes"
-                selected={satisfied === true}
-                onPress={() => setSatisfied(true)}
+                selected={satisfied === 1}
+                onPress={() => setSatisfied(1)}
               />
               <ChoiceButton
                 label="No"
-                selected={satisfied === false}
-                onPress={() => setSatisfied(false)}
+                selected={satisfied === 0}
+                onPress={() => setSatisfied(0)}
               />
             </View>
 
             <Text style={styles.sectionTitle}>How did today go?</Text>
             <TextInput
               style={styles.input}
-              value={reflectionMessage}
+              value={reflectionMessage ?? ""}
               onChangeText={setReflectionMessage}
               placeholderTextColor={colors.textMuted}
               keyboardAppearance={dark ? "dark" : "light"}
@@ -282,7 +271,7 @@ function ReflectionModal({ visible, initial, onSave, onClose }: ReflectionModalP
             <Text style={styles.sectionTitle}>What will I accomplish tomorrow?</Text>
             <TextInput
               style={styles.input}
-              value={messageForTomorrow}
+              value={messageForTomorrow ?? ""}
               onChangeText={setMessageForTomorrow}
               placeholderTextColor={colors.textMuted}
               keyboardAppearance={dark ? "dark" : "light"}
@@ -320,7 +309,6 @@ function ChoiceButton({ label, selected, onPress }: ChoiceButtonProps) {
 const useReflectionModalStyles = createThemedStyles((t) => ({
   screen: { flex: 1, backgroundColor: t.colors.background },
   header: {
-    ...t.readableWidth,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
@@ -334,7 +322,7 @@ const useReflectionModalStyles = createThemedStyles((t) => ({
   secondaryAction: { fontSize: t.fontSize.body, color: t.colors.textMuted },
   disabled: { opacity: 0.4 },
   error: { fontSize: t.fontSize.subhead, color: t.colors.danger },
-  content: { ...t.readableWidth, gap: t.spacing.md, padding: t.spacing.xl },
+  content: { gap: t.spacing.md, padding: t.spacing.xl },
   sectionTitle: {
     fontSize: t.fontSize.subhead,
     color: t.colors.textMuted,

@@ -57,25 +57,17 @@ export const fontSize = {
   largeTitle: 24,
 } as const;
 
-// Keeps each page's content a centered column on wide screens (tablets) instead of spanning the full width
-export const readableWidth = {
-  width: "100%",
-  maxWidth: 640,
-  alignSelf: "center",
-} as const;
-
 export type Theme = {
   dark: boolean;
   colors: ThemeColors;
   spacing: typeof spacing;
   radius: typeof radius;
   fontSize: typeof fontSize;
-  readableWidth: typeof readableWidth;
 };
 
 export const themes: Record<"light" | "dark", Theme> = {
-  light: { dark: false, colors: lightColors, spacing, radius, fontSize, readableWidth },
-  dark: { dark: true, colors: darkColors, spacing, radius, fontSize, readableWidth },
+  light: { dark: false, colors: lightColors, spacing, radius, fontSize },
+  dark: { dark: true, colors: darkColors, spacing, radius, fontSize },
 };
 
 export const navigationThemes = {

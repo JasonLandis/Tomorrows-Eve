@@ -89,12 +89,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     DEFAULTS.appearance,
     parseAppearance
   );
-  const [reflectionStartHour, setReflectionStartHour, resetReflectionStartHour] =
-    usePersistedState(
-      "settings.reflectionStartHour",
-      DEFAULTS.reflectionStartHour,
-      parseHour
-    );
+  const [reflectionStartHour, setReflectionStartHour, resetReflectionStartHour] = usePersistedState(
+    "settings.reflectionStartHour",
+    DEFAULTS.reflectionStartHour,
+    parseHour
+  );
   const [reflectionEndHour, setReflectionEndHour, resetReflectionEndHour] = usePersistedState(
     "settings.reflectionEndHour",
     DEFAULTS.reflectionEndHour,

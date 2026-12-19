@@ -201,7 +201,6 @@ function HourStepper({ label, hour, onChange, min, max }: HourStepperProps) {
   );
 }
 
-// Drawn with bars rather than "+"/"-" text, whose font metrics leave them off-center.
 function StepIcon({ type }: { type: "plus" | "minus" }) {
   const styles = useStyles();
   return (
@@ -215,7 +214,6 @@ function StepIcon({ type }: { type: "plus" | "minus" }) {
 const useStyles = createThemedStyles((t) => ({
   screen: { flex: 1, backgroundColor: t.colors.background },
   content: {
-    ...t.readableWidth,
     gap: t.spacing.xxl,
     paddingHorizontal: t.spacing.xl,
     paddingTop: t.spacing.xxl,
