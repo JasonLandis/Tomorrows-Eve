@@ -1,5 +1,7 @@
 # Tomorrow's Eve
 
+#### Contact jasonelandis@gmail.com for technical support.
+
 A minimalist reflection app for iOS and Android, built with Expo.
 
 Each night, during a reflection window you choose, Tomorrow's Eve asks you three things:
