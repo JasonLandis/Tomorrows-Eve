@@ -30,7 +30,7 @@ Run lint and typecheck before declaring any task done.
 
 ## Project layout
 
-- `src/lib/` — plain TypeScript, no React.
+- `src/lib/` — plain TypeScript: no components or hooks (calling native module APIs like `Alert` or `expo-notifications` is fine).
 - `src/providers/` — React context providers and their hooks.
 - `src/hooks/` — Other React hooks.
 
@@ -49,10 +49,26 @@ All data stays on the device. There is no backend, no accounts, and no sync.
 ### Schema
 
 - Schema changes are migrations in `migrate()` in `src/lib/migrations.ts` (called only from `getDb()` in `entries.ts`), tracked with `PRAGMA user_version`: bump `DATABASE_VERSION` and add a step that upgrades from the previous version. Never edit an existing step; users' databases already ran it. Update this section to match.
+- Current version: 1. One table:
+
+  ```sql
+  entries (
+    day        TEXT PRIMARY KEY NOT NULL,                   -- local date, YYYY-MM-DD
+    message    TEXT CHECK (length(message) <= 2000),
+    satisfied  INTEGER CHECK (satisfied IN (0, 1)),
+    reflection TEXT CHECK (length(reflection) <= 2000)
+  )
+  ```
+
 - One row per day. `message` is the note written the night before for that `day`; `satisfied` and `reflection` are filled in that evening. Writes upsert with `ON CONFLICT (day)`.
+
+## Reminders
+
+- Reminders are local notifications (`expo-notifications`); remote/push notifications are disabled in `app.json` and there is no server to send them.
+- All scheduling goes through `syncReminders()` in `src/lib/reminders.ts`, which reads entries via `entries.ts`. `useReminders` (called in the root layout) re-syncs when `reminderEnabled` or `reflectionEndHour` changes and when the app returns to the foreground. Don't schedule or cancel notifications anywhere else.
 
 ## Rules
 
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
+- This app runs in a development build (`expo-dev-client`), not Expo Go. After adding a library with native code, rebuild it: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md

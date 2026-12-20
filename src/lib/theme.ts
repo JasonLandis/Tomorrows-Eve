@@ -12,11 +12,11 @@ export type ThemeColors = {
 };
 
 const lightColors: ThemeColors = {
-  background: "#c6c6cc",
-  surface: "#b8b8bf",
+  background: "#f2f2f7",
+  surface: "#ffffff",
   text: "#111111",
-  textMuted: "#4a4a50",
-  border: "#8e8e96",
+  textMuted: "#5e5e63",
+  border: "#c6c6c8",
   primary: "#2e7d32",
   onPrimary: "#ffffff",
   danger: "#9c1f18",
